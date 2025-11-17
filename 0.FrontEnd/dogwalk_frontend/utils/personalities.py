@@ -14,7 +14,7 @@ def get_personality_traits():
         cursor.execute("""SELECT code_id, code_nm FROM comm_code
                        WHERE code_cd='personalities'
                        ORDER BY code_id""")
-        return [{'id': row[0], 'name' : row[1]} for row in cursor.fetchall()]
+        return [row[1] for row in cursor.fetchall()]
     except mysql.connector.Error as e:
         st.error(f"성격 특성 조회 중 오류가 발생했습니다: {e}")
         return []
