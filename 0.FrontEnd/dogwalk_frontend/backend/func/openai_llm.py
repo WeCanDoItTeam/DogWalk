@@ -1,7 +1,11 @@
 import os
+from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
-from cons import *
+from backend.func.cons import *
 
+#======== [ 환경변수 가져오기 (.env) ] ========
+
+load_dotenv()
 
 #======== [ OpenAI ] ========
 

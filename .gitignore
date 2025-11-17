@@ -22,6 +22,12 @@ env/
 0.FrontEnd/etc/
 0.FrontEnd/share/jupyter/nbextensions/pydeck/
 
+0.FrontEnd/dogwalk_frontend/.python-version
+0.FrontEnd/dogwalk_frontend/Lib/
+0.FrontEnd/dogwalk_frontend/Scripts/
+0.FrontEnd/dogwalk_frontend/etc/
+0.FrontEnd/dogwalk_frontend/share/jupyter/nbextensions/pydeck/
+
 1.BackEnd/dogwalk_backend/Lib/
 1.BackEnd/dogwalk_backend/Scripts/
 1.BackEnd/dogwalk_backend/.vscode/

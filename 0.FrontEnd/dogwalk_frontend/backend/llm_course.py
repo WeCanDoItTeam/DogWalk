@@ -3,13 +3,10 @@ import time
 
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser, PydanticOutputParser
-from func.cons import *
-from func.dataclass import *
-from func.openai_llm import *
-from func.redis_connect import *
-
-print(POI_EAT)
-exit()
+from backend.func.cons import *
+from backend.func.dataclass import *
+from backend.func.openai_llm import *
+from backend.func.redis_connect import *
 
 def course_recommend(request: CourseRcommendRequest):
     walk = walk_recommend(request.dog_info)
@@ -25,7 +22,7 @@ def walk_recommend(dog_info: DogInfoData):
     당신은 강아지 훈련사입니다.
     다음 강아지 정보를 참고하여 권장 산책 시간과 강도를 추천해주세요.
     - 강아지 종류: {breed}
-    - 나이: {age}살 (0살일 경우 1살 미만으로 간주)
+    - 나이: {age}개월
     - 성별: {gender} (0=수컷, 1=암컷)
     - 몸무게: {weight}kg 
     
@@ -127,23 +124,21 @@ def title_recommend(poi_data:POIRecommendationData):
         짧고 자연스러운 소개 문장(poi_title)을 작성하세요.
 
         **주의**:
-        - 'place_nm'은 **출력 문장에서 반드시 원문 그대로 포함**해야 합니다. 
-        - 공백, 철자, 순서, 구두점을 포함하여 **입력된 문자열을 그대로 복사**하세요.
-        - 'place_nm'은 수정, 번역, 변형 절대 금지입니다. (예: 띄어쓰기 변경, 오타 교정 금지)
+        - 'place_nm'은 **출력 문장에서 반드시 제외**해야 합니다. 
 
         - 문체: 따뜻하고 자연스럽게
         - 길이: 1문장 (15자 내외)
         - 예시:
-            - "도심 속 반려견 산책 명소, place_nm"
-            - "완만한 코스로 편히 걷는 place_nm"
+            - "도심 속 반려견 산책 명소"
+            - "완만한 코스로 편히 걷는 산책길"
 
         입력 데이터(JSON 리스트): {poi_data}
 
         **출력 형식** (JSON 문자열 리스트), 반드시 아래 구조로 반환하세요:
         [
-            "도심 속 반려견 산책 명소, 고래의모험",
-            "문화 공연을 즐길 수 있는 경기아트센터",
-            "휴식하기 좋은 펫프렌들리 카페, 유폴24시 애견셀프목욕 무인카페"
+            "도심 속 반려견 산책 명소",
+            "문화 공연을 즐길 수 있는 핫플",
+            "휴식하기 좋은 펫프렌들리 카페"
         ]
     """
 
@@ -164,8 +159,8 @@ def title_recommend(poi_data:POIRecommendationData):
 
 #=========== [ 테스트 코드 (차후 삭제) ] =============
 
-start = time.time()
-print("🚀 실행 시작")
+# start = time.time()
+# print("🚀 실행 시작")
 
 # dog = DogInfoData(age=3, breed="보더콜리",gender=0,weight=4.2)
 # user = UserPosData(user_lat=37.2498756, user_lon=127.0080277)
@@ -177,5 +172,5 @@ print("🚀 실행 시작")
 
 # print("## result : ", result)
 
-end = time.time()
-print(f"✅ 실행 완료 (총 {end - start:.2f}초 소요)")
+# end = time.time()
+# print(f"✅ 실행 완료 (총 {end - start:.2f}초 소요)")

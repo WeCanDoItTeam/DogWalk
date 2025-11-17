@@ -6,7 +6,7 @@ from typing import Optional, List
 
 # 강아지 정보
 class DogInfoData(BaseModel):
-    age: int = Field(gt=0, description="나이 (0살일 경우 1살 미만으로 간주)")
+    age: int = Field(gt=0, description="나이 (개월 수)")
     breed: str  = Field(min_length=1, max_length=20, description="견종명 (예: 말티즈, 푸들 등)")
     gender: int = Field(ge=0, le=1, description="성별 (0=수컷, 1=암컷)")
     weight: float = Field(gt=0, description="몸무게(kg), 0<만 가능")
@@ -43,7 +43,7 @@ class POIRecommendationData(BaseModel):
     radius: float = Field(description="반경 (km)") # 소수점 주의!!!!!!!!!!!!!!!!!
     poi: List[POIData] = Field(default_factory=list, description="POI 리스트")
 
-class POIPLaceViewRequest(BaseModel):
+class POIPlaceViewRequest(BaseModel):
     category: str = Field(description="카테고리: culture / eat / walk / hospital / trip / service / shop")
     radius: float = Field(description="반경 (km)")
     user_pos: UserPosData # 사용자 위치 정보
