@@ -18,6 +18,7 @@ def register_dog_window():
     # 데이터 로드
     all_vaccines = get_vaccine_names() # dog_id를 list형태로 반환
     all_personalities = get_personality_traits() 
+    all_breeds = get_breed_names()
 
     st.subheader("강아지 기본 정보")
     

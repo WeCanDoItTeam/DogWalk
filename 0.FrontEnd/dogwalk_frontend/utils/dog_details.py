@@ -51,10 +51,6 @@ def register_dog_and_details(user_id, dog_data, vaccines, personalities):
         st.error(f"데이터베이스 오류: {e}")
         conn.rollback() # 작업 취소
         return None
-    except Exception as e:
-        st.error(f"예상치 못한 오류: {e}")
-        conn.rollback()
-        return None
     finally:
         cursor.close()
         conn.close()
