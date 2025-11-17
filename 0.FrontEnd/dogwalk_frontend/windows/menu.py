@@ -53,7 +53,6 @@ def build_pet_info_table(petInfo: dict) -> str:
         html += f"<tr><th>{title}</th><td>{value}</td></tr>"
     html += "</table>"
     return html
-
 # ---------------------------
 # 백신 정보 테이블
 # ---------------------------
