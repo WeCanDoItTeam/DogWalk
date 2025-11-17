@@ -1,95 +1,169 @@
 import streamlit as st
-from streamlit_geolocation import streamlit_geolocation
-import pandas as pd
-from datetime import datetime
-import folium
-from streamlit_folium import st_folium
+from PIL import Image
+import base64
+import os
+import streamlit.components.v1 as components
+from utils.menu import get_dogInfoList, set_image_path
+# ---------------------------
+# 하단 고정 아이콘
+# ---------------------------
+def show_bottom_icons():
+    st.markdown("""
+        <style>
+        .bottom-icons {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+        .bottom-icons a {
+            text-decoration: none;
+            color: #666;
+            font-size: 28px;
+            transition: color 0.2s;
+        }
+        .bottom-icons a:hover { color: #4CAF50; }
+        </style>
+        <div class="bottom-icons">
+            <a href="https://github.com" target="_blank">🐙</a>
+            <a href="https://twitter.com" target="_blank">🐦</a>
+            <a href="https://streamlit.io" target="_blank">💡</a>
+        </div>
+    """, unsafe_allow_html=True)
 
-def menu_window():
-    st.title("메인화면")
-    if 'locations' not in st.session_state:
-        st.session_state.locations = []
-
-    # 버튼 클릭 시에만 위치 요청
-    if st.button("📡 내 위치 불러오기"):
-        st.session_state["gps"] = streamlit_geolocation()
-
-    location = st.session_state.get("gps", None)
-
-    if location and location.get("latitude") is not None:
-        user_lat = location['latitude']
-        user_lon = location['longitude']
-        st.success(f"현재 위치: {user_lat:.6f}, {user_lon:.6f}")
+    html = """
+        <h3>🐾 AI추천 간식</h3>
+        <table>
+            <tr>
+                <th>순번</th>
+                <th>추천사료</th>
+                <th>추천간식</th>
+            </tr>
+    """
+    html += "</table>"
+    return html
+# ---------------------------
+# 이미지 Base64 변환
+# ---------------------------
+def image_to_base64(image_path_or_bytes):
+    if isinstance(image_path_or_bytes, bytes):
+        b64_img = base64.b64encode(image_path_or_bytes).decode()
     else:
-        st.info("아직 위치 정보가 없습니다. 위 버튼을 눌러 위치 권한을 허용하세요.")
+        with open(image_path_or_bytes, "rb") as f:
+            b64_img = base64.b64encode(f.read()).decode()
+    return b64_img
 
-    # 지도 생성
-    map_center = [user_lat, user_lon] if location else [37.5665, 126.9780]  # 기본: 서울
+# ---------------------------
+# UI 작성
+# ---------------------------
+def write_UI(petData):
+    petInfo = petData["petInfo"]
+    vaccins = petData["vaccinations"]
+    image_path = petInfo.get("img_path", "")
+    b64_img=""
+    if not image_path:
+        image_path = "assets/dog_logo.png"
+
+    print("이미지 경로:", image_path)
+    # 파일 업로더 (숨김)
+    uploaded_file = st.file_uploader("이미지 업로드", type=["jpg","jpeg","png"], key="fileUploader", label_visibility="hidden")
+    if uploaded_file:
+        image_path = set_image_path(uploaded_file)
+
+    # 표시할 이미지 결정
+    img_bytes =  open(image_path, "rb").read()
+    b64_img = image_to_base64(img_bytes)
+
+
+    # if uploaded_file:
+    #     b64_img = uploaded_file.read()
+    #     print("업로드된 파일:", uploaded_file.name)
+
+    # # 표시할 이미지 결정
+    # img_bytes = b64_img or open(image_path, "rb").read()
+    # if b64_img:
+    #     print(uploaded_file)
+    #     set_image_path(uploaded_file)
+    #     print("이미지 저장 완료")
+    # b64_img = image_to_base64(img_bytes)
     
-    m = folium.Map(location=map_center, zoom_start=15)
 
-    # 현재 위치 마커
-    if location:
-        folium.Marker(
-            [user_lat, user_lon],
-            popup="Your Current Location",
-            icon=folium.Icon(color='blue')
-        ).add_to(m)
+    # HTML 조립
+    html = f"""
+    <html>
+    <head>
+        <style>
+            table {{
+                border-collapse: collapse;
+                width: 100%;
+                margin-top: 15px;
+            }}
+            td {{
+                border: 1px solid #d3d3d3;
+                padding: 10px;
+                text-align: center;
+            }}
+            h3 {{ margin-top: 20px; }}
+            .circle-image {{
+                width: 150px;
+                height: 150px;
+                object-fit: cover;
+                border-radius: 50%;
+                border: 2px solid #d3d3d3;
+                display: block;
+                margin: 0 auto;
+                cursor: pointer;
+            }}
+            div.stFileUploader > label {{
+                font-size: 20px;        /* 글자 크기 */
+                height: 20px;           /* 버튼 높이 */
+                width: 30px;           /* 버튼 너비 */
+                line-height: 60px;      /* 텍스트 세로 정렬 */
+            }}
+            div.stFileUploader > label > input {{
+                height: 60px;
+                width: 100px;
+            }}
+            th {{
+                border: 1px solid #d3d3d3;
+                padding: 10px;
+                text-align: center;
+                background-color: #F0F2F6 !important; /* 옅은 회색 */
+            }}
 
-    # 저장된 위치 마커
-    for idx, loc in enumerate(st.session_state.locations):
-        folium.Marker(
-            [loc['latitude'], loc['longitude']],
-            popup=f"Point {idx+1}<br>{loc['timestamp']}",
-            icon=folium.Icon(color='red')
-        ).add_to(m)
+        </style>
+    </head>
+    <body>
+        <!-- 이미지 클릭 -->
+        <label for="fileUploader">
+            <img src="data:image/jpeg;base64,{b64_img}" class="circle-image" title="클릭하면 이미지 변경"/>
+        </label>
 
-    m.add_child(folium.LatLngPopup())
-    map_data = st_folium(m, width=700, height=500)
+        <!-- 강아지 정보 -->
+        {build_pet_info_table(petInfo)}
 
-    # 현재 위치 저장
-    if location and st.button("💾 현재 위치 저장"):
-        st.session_state.locations.append({
-            'latitude': user_lat,
-            'longitude': user_lon,
-            'timestamp': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
-            'type': 'current_location'
-        })
-        st.success("저장 완료!")
-        st.rerun()
+        <!-- 백신 정보 -->
+        {build_vaccine_table(vaccins)}
 
-    # 지도 클릭 저장
-    if map_data and map_data.get("last_clicked"):
-        lat = map_data["last_clicked"]["lat"]
-        lng = map_data["last_clicked"]["lng"]
-        st.write(f"선택한 위치: {lat:.6f}, {lng:.6f}")
+        <!-- AI추천 간식 정보 -->
+        {AI_recommend_snack(petInfo)}
+    </body>
+    </html>
+    """
 
-        if st.button("💾 선택 위치 저장"):
-            st.session_state.locations.append({
-                'latitude': lat,
-                'longitude': lng,
-                'timestamp': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
-                'type': 'map_click'
-            })
-            st.rerun()
+    components.html(html, height=1200, scrolling=True)
+    show_bottom_icons()
 
-    # 저장 데이터 출력
-    if st.session_state.locations:
-        st.subheader(f"저장된 위치 ({len(st.session_state.locations)})")
-        df = pd.DataFrame(st.session_state.locations)
-        st.dataframe(df, use_container_width=True)
-
-        csv = df.to_csv(index=False)
-        st.download_button("📥 CSV 다운로드", csv, "gps_data.csv")
-
-        if st.button("🗑️ 전체 삭제"):
-            st.session_state.locations = []
-            st.rerun()
-
-    #로그아웃 기능
-    if st.button("로그아웃", key="logout_button"):
-        st.session_state.logged_in = False
-        st.session_state.user_id = None
-        st.session_state.dog_id = None
-        st.session_state.page = 'login'
-        st.rerun()
+# ---------------------------
+# 메인 실행
+# ---------------------------
+def menu_window():
+    st.title("🐶 강아지정보조회")
+    petData = get_dogInfoList()
+    # print(petData)
+    write_UI(petData)
