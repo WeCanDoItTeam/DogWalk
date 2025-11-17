@@ -4,6 +4,7 @@ from datetime import date, timedelta
 from utils.dog_details import register_dog_and_details
 from utils.vaccines import get_vaccine_names
 from utils.personalities import get_personality_traits
+from utils.breed import get_breed_name
 
 def register_dog_window():
     """강아지 정보, 예방 접종, 성격 등록 창을 표시합니다."""
@@ -17,7 +18,8 @@ def register_dog_window():
     
     # 데이터 로드
     all_vaccines = get_vaccine_names() # dog_id를 list형태로 반환
-    all_personalities = get_personality_traits() 
+    all_personalities = get_personality_traits()
+    all_breeds = get_breed_name()  # breed_name을 list 형태로 반환
 
     st.subheader("강아지 기본 정보")
     
@@ -29,7 +31,14 @@ def register_dog_window():
                                   key="dog_birthdate")
     dog_gender = st.selectbox("성별", ['Male', 'Female', 'Unknown'], key="dog_gender")
     # dog_breed: 추가 구현 필요 (현재: 01같이 char(2) 받음)
-    dog_breed = st.text_input("견종", key="dog_breed", max_chars=2) 
+    #dog_breed = st.text_input("견종", key="dog_breed", max_chars=2)
+    dog_breed = st.selectbox(
+        "강아지의 견종을 선택해 주세요",
+        options=all_breeds,
+        key="dog_breed"
+    ) 
+     
+     
     dog_weight = st.number_input("몸무게 (kg)", min_value=0.1, max_value=100.0, step=0.1, key="dog_weight")
     
     # is_neutered는 TINYINT(1)이므로 True/False로 입력받는 것이 적절
