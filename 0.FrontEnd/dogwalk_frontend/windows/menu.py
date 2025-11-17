@@ -6,7 +6,7 @@ import folium
 from streamlit_folium import st_folium
 
 def menu_window():
-
+    st.title("메인화면")
     if 'locations' not in st.session_state:
         st.session_state.locations = []
 
