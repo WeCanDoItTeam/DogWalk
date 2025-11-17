@@ -1,26 +1,21 @@
-from dotenv import load_dotenv
-from llm_course import course_recommend
-from poi_getter import poi_placeview
-from func.dataclass import *
-
-
-#======== [ 환경변수 가져오기 (.env) ] ========
-
-load_dotenv()
+from backend.llm_course import course_recommend
+from backend.poi_getter import poi_placeview
+from backend.rag_data import get_dog_disease_recommendation
+from backend.func.dataclass import *
 
 #=========== [ 요청 메서드 ] =============
 
-#
+# 산책 경로 추천 LLM API
 def api_course_recommend(request: CourseRcommendRequest):
     return course_recommend(request)
 
-#
-def api_poi_placeview(data:POIPLaceViewRequest):
+# POI 플레이스 호출 API
+def api_poi_placeview(data:POIPlaceViewRequest):
     return poi_placeview(data)
 
 #
-def api_chatbot():
-    pass
+def api_chatbot(question: str):
+    return get_dog_disease_recommendation(question)
 
 # import json
 # import redis

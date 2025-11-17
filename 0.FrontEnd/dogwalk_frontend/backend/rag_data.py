@@ -6,16 +6,16 @@ from langchain_community.vectorstores import Chroma
 from langchain_classic.chains.combine_documents import create_stuff_documents_chain
 from langchain_classic.chains import create_retrieval_chain
 from langchain_core.prompts import ChatPromptTemplate
-from func.cons import *
-from func.dataclass import *
-from func.openai_llm import *
-from func.redis_connect import *
+from backend.func.cons import *
+from backend.func.dataclass import *
+from backend.func.openai_llm import *
+from backend.func.redis_connect import *
 # ============================================================================
 # 3단계: 임베딩 및 벡터 스토어 생성
 # ============================================================================
 embeddings = OpenAIEmbeddings(model="text-embedding-3-small",chunk_size=10)
 
-db_dir = "chroma_db_dog_qa"
+db_dir = "backend/chroma_db_dog_qa"
 
 # 기존 DB가 있으면 로드
 if Path(db_dir).exists():

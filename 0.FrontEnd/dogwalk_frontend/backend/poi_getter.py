@@ -1,14 +1,14 @@
-from func.cons import *
-from func.dataclass import *
-from func.openai_llm import *
-from func.redis_connect import *
+from backend.func.cons import *
+from backend.func.dataclass import *
+from backend.func.openai_llm import *
+from backend.func.redis_connect import *
 
 #=========== [ POI 요청 메서드 ] =============
 
 # 입력: 카테고리, 반경, 위치
 # 출력: 카테고리 별 반경 내 모든 poi
 poi_list = [POI_CULTURE, POI_EAT, POI_WALK, POI_HOSPITAL, POI_TRIP, POI_SERVICE, POI_SHOP]
-def poi_placeview(data:POIPLaceViewRequest):
+def poi_placeview(data:POIPlaceViewRequest):
     # 카테고리 키 검증
     filtered_values: list[POIData] = []
     if data.category in poi_list:
@@ -36,4 +36,4 @@ def poi_placeview(data:POIPLaceViewRequest):
     else:
         print(f"잘못된 카테고리: {data.category}")
     
-    return filtered_values
+    return POIData_List(poi=filtered_values)
