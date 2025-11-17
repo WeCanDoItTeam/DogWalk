@@ -79,7 +79,12 @@ def build_vaccine_table(vaccins: list) -> str:
 # ---------------------------
 # AI 추천 간식 정보 테이블
 # ---------------------------
-def AI_recommend_snack():
+def AI_recommend_snack(petInfo):
+    age = petInfo.get("age", "")
+    breed = petInfo.get("breed", "")
+    weight = petInfo.get("weight", "")
+    
+
     html = """
         <h3>🐾 AI추천 간식</h3>
         <table>
@@ -195,7 +200,7 @@ def write_UI(petData):
         {build_vaccine_table(vaccins)}
 
         <!-- AI추천 간식 정보 -->
-        {AI_recommend_snack()}
+        {AI_recommend_snack(petInfo)}
     </body>
     </html>
     """
