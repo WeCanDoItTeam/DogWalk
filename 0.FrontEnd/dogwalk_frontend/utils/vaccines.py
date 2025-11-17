@@ -15,7 +15,7 @@ def get_vaccine_names():
         cursor.execute("""SELECT code_id, code_nm FROM comm_code
                        WHERE code_cd='vaccines'
                        ORDER BY code_id""")
-        return [{'id':row[0], 'name':row[1]} for row in cursor.fetchall()]
+        return [{'id':row[1], 'name':row[1]} for row in cursor.fetchall()]
     except mysql.connector.Error as e:
         st.error(f"백신 이름 조회 중 오류가 발생했습니다: {e}")
         return []
