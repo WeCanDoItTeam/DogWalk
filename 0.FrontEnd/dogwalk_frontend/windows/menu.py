@@ -194,7 +194,6 @@ def write_UI(petData):
     </body>
     </html>
     """
-
     components.html(html, height=1200, scrolling=True)
     show_bottom_icons()
 
@@ -202,6 +201,9 @@ def write_UI(petData):
 # 메인 실행
 # ---------------------------
 def menu_window():
+    if st.button("정보변경"):
+        st.session_state.page = 'update_dog'
+        st.rerun()
     st.title("🐶 강아지정보조회")
     petData = get_dogInfoList()
     # print(petData)
