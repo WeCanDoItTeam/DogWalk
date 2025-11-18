@@ -36,6 +36,51 @@ def show_bottom_icons():
         </div>
     """, unsafe_allow_html=True)
 
+# ---------------------------
+# 강아지 정보 테이블
+# ---------------------------
+def build_pet_info_table(petInfo: dict) -> str:
+    rows = [
+        ("이름", petInfo.get("name", "")),
+        ("나이", petInfo.get("age", "")),
+        ("견종", petInfo.get("breed", "")),
+        ("성별", petInfo.get("gender", "")),
+        ("몸무게", petInfo.get("weight", "")),
+        ("중성화 여부", petInfo.get("is_neutered", "")),
+    ]
+    html = "<h3>🐕 강아지 정보</h3><table>"
+    for title, value in rows:
+        html += f"<tr><td>{title}</td><td>{value}</td></tr>"
+    html += "</table>"
+    return html
+
+# ---------------------------
+# 백신 정보 테이블
+# ---------------------------
+def build_vaccine_table(vaccins: list) -> str:
+    html = """
+        <h3>💉 백신 정보</h3>
+        <table>
+            <tr>
+                <th>순번</th>
+                <th>백신명</th>
+                <th>접종일</th>
+            </tr>
+    """
+    for v in vaccins:
+        html += f"""
+            <tr>
+                <td>{v.get("rn","")}</td>
+                <td>{v.get("code_nm","")}</td>
+                <td>{v.get("injection_date","")}</td>
+            </tr>
+        """
+    html += "</table>"
+    return html
+# ---------------------------
+# AI 추천 간식 정보 테이블
+# ---------------------------
+def AI_recommend_snack():
     html = """
         <h3>🐾 AI추천 간식</h3>
         <table>
@@ -103,8 +148,8 @@ def write_UI(petData):
                 width: 100%;
                 margin-top: 15px;
             }}
-            td {{
-                border: 1px solid #d3d3d3;
+            th, td {{
+                border: 1px solid #000;
                 padding: 10px;
                 text-align: center;
             }}
@@ -114,7 +159,7 @@ def write_UI(petData):
                 height: 150px;
                 object-fit: cover;
                 border-radius: 50%;
-                border: 2px solid #d3d3d3;
+                border: 2px solid #444;
                 display: block;
                 margin: 0 auto;
                 cursor: pointer;
@@ -128,12 +173,6 @@ def write_UI(petData):
             div.stFileUploader > label > input {{
                 height: 60px;
                 width: 100px;
-            }}
-            th {{
-                border: 1px solid #d3d3d3;
-                padding: 10px;
-                text-align: center;
-                background-color: #F0F2F6 !important; /* 옅은 회색 */
             }}
 
         </style>
@@ -151,7 +190,7 @@ def write_UI(petData):
         {build_vaccine_table(vaccins)}
 
         <!-- AI추천 간식 정보 -->
-        {AI_recommend_snack(petInfo)}
+        {AI_recommend_snack()}
     </body>
     </html>
     """
@@ -167,3 +206,6 @@ def menu_window():
     petData = get_dogInfoList()
     # print(petData)
     write_UI(petData)
+
+if __name__ == "__main__":
+    menu_window()
