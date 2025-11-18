@@ -10,13 +10,23 @@ from backend.func.cons import *
 from backend.func.dataclass import *
 from backend.func.openai_llm import *
 from backend.func.redis_connect import *
+import os
+
+
 # ============================================================================
 # 3단계: 임베딩 및 벡터 스토어 생성
 # ============================================================================
 embeddings = OpenAIEmbeddings(model="text-embedding-3-small",chunk_size=10)
 
-db_dir = "backend/chroma_db_dog_qa"
+#db_dir = "backend/chroma_db_dog_qa"
 
+# 현재 파일의 디렉토리
+current_dir = os.path.dirname(os.path.abspath(__file__))
+
+# 같은 레벨의 db 폴더 경로
+db_dir = os.path.join(current_dir, 'chroma_db_dog_qa')
+
+print("chroma_db_dog_qa의 경로"+db_dir)  # db 폴더의 절대 경로 출력
 # 기존 DB가 있으면 로드
 if Path(db_dir).exists():
     print(f"기존 {db_dir}에서 로드")
@@ -70,13 +80,13 @@ def get_dog_disease_recommendation(question: str):
     return result["answer"]
 
 # 테스트
-if __name__ == "__main__":
-    # 질문 예시
-    queries = [
-        "강아지의 눈에 충혈이 조금 있습니다. 무슨 질환이 의심되나요? 생활에서 주의할 점도 알려주세요."
-    ]
+# if __name__ == "__main__":
+#     # 질문 예시
+#     queries = [
+#         "강아지의 눈에 충혈이 조금 있습니다. 무슨 질환이 의심되나요? 생활에서 주의할 점도 알려주세요."
+#     ]
     
-    for query in queries:
-        print(f"\n질문: {query}")
-        answer = get_dog_disease_recommendation(query)
-        print(f"답변: {answer}\n")
+#     for query in queries:
+#         print(f"\n질문: {query}")
+#         answer = get_dog_disease_recommendation(query)
+#         print(f"답변: {answer}\n")
