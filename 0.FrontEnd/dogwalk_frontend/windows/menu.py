@@ -36,55 +36,6 @@ def show_bottom_icons():
         </div>
     """, unsafe_allow_html=True)
 
-# ---------------------------
-# 강아지 정보 테이블
-# ---------------------------
-def build_pet_info_table(petInfo: dict) -> str:
-    rows = [
-        ("이름", petInfo.get("name", "")),
-        ("나이", petInfo.get("age", "")),
-        ("견종", petInfo.get("breed", "")),
-        ("성별", petInfo.get("gender", "")),
-        ("몸무게", petInfo.get("weight", "")),
-        ("중성화 여부", petInfo.get("is_neutered", "")),
-    ]
-    html = "<h3>🐕 강아지 정보</h3><table>"
-    for title, value in rows:
-        html += f"<tr><th>{title}</th><td>{value}</td></tr>"
-    html += "</table>"
-    return html
-# ---------------------------
-# 백신 정보 테이블
-# ---------------------------
-def build_vaccine_table(vaccins: list) -> str:
-    html = """
-        <h3>💉 백신 정보</h3>
-        <table>
-            <tr>
-                <th>순번</th>
-                <th>백신명</th>
-                <th>접종일</th>
-            </tr>
-    """
-    for v in vaccins:
-        html += f"""
-            <tr>
-                <td>{v.get("rn","")}</td>
-                <td>{v.get("code_nm","")}</td>
-                <td>{v.get("injection_date","")}</td>
-            </tr>
-        """
-    html += "</table>"
-    return html
-# ---------------------------
-# AI 추천 간식 정보 테이블
-# ---------------------------
-def AI_recommend_snack(petInfo):
-    age = petInfo.get("age", "")
-    breed = petInfo.get("breed", "")
-    weight = petInfo.get("weight", "")
-    
-
     html = """
         <h3>🐾 AI추천 간식</h3>
         <table>
@@ -216,6 +167,3 @@ def menu_window():
     petData = get_dogInfoList()
     # print(petData)
     write_UI(petData)
-
-if __name__ == "__main__":
-    menu_window()

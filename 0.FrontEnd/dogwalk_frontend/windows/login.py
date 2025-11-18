@@ -1,4 +1,5 @@
 import streamlit as st
+import mysql.connector
 from dbmanager import get_connection
 
 # 사용자 인증 함수
@@ -14,6 +15,20 @@ def verify_user_credentials(user_id: str, user_passwd: str) -> bool:
     
     return result is not None
 
+def call_dog_id(user_id):
+    conn = get_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT dog_id from dogs WHERE user_id = %s",
+                   (user_id,))
+        result = cursor.fetchone()
+        return result[0] if result else None
+    except mysql.connector.Error as e:
+        st.error(f"백신 이름 조회 중 오류가 발생했습니다: {e}")
+        return []
+    finally:
+        cursor.close()
+        conn.close()
 
 def login_window():
     # 보더콜리 이미지와 LOGIN 글씨 표시 (이미지는 차후 수정 또는 배제 가능)
@@ -41,13 +56,12 @@ def login_window():
             st.error("아이디와 비밀번호를 모두 입력해주세요.")
         if verify_user_credentials(user_id, user_passwd):
             st.session_state.user_id = user_id
+            st.session_state.dog_id = call_dog_id(user_id)
             st.session_state.logged_in = True
             st.session_state.page = "menu"
             st.rerun()
         else:
             st.error("아이디 또는 비밀번호가 잘못되었습니다.")  
-    # 여백 추가        
-    st.markdown("<br><br><br><br>", unsafe_allow_html=True)
     
     # "계정을 만드세요!" 버튼 클릭시 register_user 화면으로
     col1, col2 = st.columns(2)
