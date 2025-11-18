@@ -47,3 +47,13 @@ class POIPlaceViewRequest(BaseModel):
     category: str = Field(description="카테고리: culture / eat / walk / hospital / trip / service / shop")
     radius: float = Field(description="반경 (km)")
     user_pos: UserPosData # 사용자 위치 정보
+
+class FeedData(BaseModel):
+    name: str = Field(description="제품명")
+    description: str = Field(description="제품 설명")
+    price: int = Field(description="가격")
+    link: str = Field(description="출처 링크")
+
+class FeedRecommendationData(BaseModel):
+    feeds: List[FeedData] = Field(description="사료 추천 리스트")   
+    snacks: List[FeedData] = Field(description="간식 추천 리스트")

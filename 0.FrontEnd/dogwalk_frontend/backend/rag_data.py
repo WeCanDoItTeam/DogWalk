@@ -18,15 +18,17 @@ embeddings = OpenAIEmbeddings(model="text-embedding-3-small",chunk_size=10)
 db_dir = "backend/chroma_db_dog_qa"
 
 # 기존 DB가 있으면 로드
-if Path(db_dir).exists():
-    print(f"기존 {db_dir}에서 로드")
-    vectorstore = Chroma(
-        persist_directory=db_dir,
-        embedding_function=embeddings
-    )
-
-vectorstore.persist()  # 명시적 저장 (선택사항)
-print(f"벡터 스토어 준비 완료")
+try:
+    if Path(db_dir).exists():
+        print(f"기존 {db_dir}에서 로드")
+        vectorstore = Chroma(
+            persist_directory=db_dir,
+            embedding_function=embeddings
+        )
+    vectorstore.persist()  # 명시적 저장 (선택사항)
+    print(f"벡터 스토어 준비 완료")
+except Exception as e:
+    print("오류:", e)
 
 # ============================================================================
 # 4단계: Retriever 설정

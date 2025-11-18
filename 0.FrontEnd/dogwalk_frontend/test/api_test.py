@@ -37,8 +37,8 @@ data = CourseRcommendRequest(dog_info=dog_info, user_pos=user_pos)
 # POI 플레이스 호출 API
 user_pos = UserPosData(user_lat=37.3672, user_lon=127.1085)
 data = POIPlaceViewRequest(category= POI_WALK, radius= 2.0, user_pos=user_pos)
-result = poi_placeview(data)
-st.write(f"result : {result}")
+# result = poi_placeview(data)
+# st.write(f"result : {result}")
 
 # result : 반환형 (POIData_List)
 # {poi=[
@@ -55,9 +55,19 @@ st.write(f"result : {result}")
 # ]}
 
 
-
-
 # 챗봇 API (메모리 + RAG)
 user_input = "강아지가 먹으면 안 되는 음식이 뭔가요? 양파 먹었는데 괜찮나요?"
 # result = api_chatbot(user_input)
 # st.write(f"result : {result}")
+
+# result : 반환형 (str)
+# {
+#      "강아지는 양파를 섭취해선 안 됩니다. ...(생략)"
+# }
+
+dog_info = DogInfoData(age=1,
+                       breed="푸들",
+                       gender=0,
+                       weight=6.1)
+result = api_feed_recommend(dog_info)
+st.write(f"result : {result}")
