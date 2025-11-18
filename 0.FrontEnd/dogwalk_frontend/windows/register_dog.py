@@ -30,7 +30,8 @@ def register_dog_window():
                                   min_value=date.today() - timedelta(days=35*365), 
                                   max_value=date.today(), 
                                   key="dog_birthdate")
-    dog_gender = st.selectbox("성별", ['Male', 'Female', 'Unknown'], key="dog_gender")
+    #dog_gender = st.selectbox("성별", ['Male', 'Female', 'Unknown'], key="dog_gender")
+    dog_gender = st.selectbox("성별", ['Male', 'Female'], key="dog_gender")
     dog_breed = st.selectbox(
         "견종",
         options=breed_names,
@@ -101,6 +102,7 @@ def register_dog_window():
             st.rerun()
         else:
             st.error("정보 등록 중 오류가 발생했습니다. 다시 시도해주세요.")
-    if st.button("뒤로가기", key='back_to_register_user'):
-        st.session_state.page = 'register_user'
+
+    if st.button("메인메뉴", key='back_to_register_user'):
+        st.session_state.page = 'menu'
         st.rerun()

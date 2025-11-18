@@ -333,7 +333,8 @@ def update_dog_window() :
         g_index=1
     else:
         g_index=2
-    dog_gender = st.selectbox("성별", ['Male', 'Female', 'Unknown'],index=g_index, key="dog_gender")
+    #dog_gender = st.selectbox("성별", ['Male', 'Female', 'Unknown'],index=g_index, key="dog_gender")
+    dog_gender = st.selectbox("성별", ['Male', 'Female'],index=g_index, key="dog_gender")
 
     # 견종 처리
     breed_dict = get_breed_name()
@@ -341,7 +342,7 @@ def update_dog_window() :
     dog_breed = st.selectbox(
         "견종",
         options=breed_names,
-        index=int(dog_info['breed']),
+        index= (int(dog_info['breed'])-1),   # index는 0부터 시작, breed #는 1부터 시작
         key="dog_breeds_select")
     dog_breed = breed_dict.get(dog_breed)
 
