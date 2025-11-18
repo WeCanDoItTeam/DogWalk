@@ -7,14 +7,11 @@ import os
 import requests
 from typing import List, Dict, Any
 import json
-
+import streamlit as st
 from langchain.tools import tool
-import re
-class AIMessage:
-    def __init__(self, content: Any, additional_kwargs: Optional[Dict] = None, response_metadata: Optional[Dict] = None):
-        self.content = content  # 실제 메시지 내용 (dict 형태 가능)
-        self.additional_kwargs = additional_kwargs or {}
-        self.response_metadata = response_metadata or {}
+from langchain_core.messages.tool import ToolMessage
+from langchain_core.messages import AIMessage
+
 
 @tool
 def naver_search(query: str, display: int = 5) -> List[Dict]:
@@ -48,7 +45,8 @@ def naver_search(query: str, display: int = 5) -> List[Dict]:
         results.append({
             "title": item["title"].replace("<b>", "").replace("</b>", ""),
             "link": item["link"],
-            "price": item.get("lprice", None)
+            "price": item.get("lprice", None),
+            "image": item.get("image")
         })
 
     return results
@@ -56,8 +54,6 @@ def naver_search(query: str, display: int = 5) -> List[Dict]:
 tools = [naver_search]
 
 def feed_recommend(dog_info: DogInfoData):
-    parser = PydanticOutputParser(pydantic_object=FeedRecommendationData)
-
     prompt_template = """
     당신은 반려견 영양 전문가입니다.
     제공된 강아지 정보를 참고하여 사료와 간식을 추천하세요.
@@ -79,30 +75,21 @@ def feed_recommend(dog_info: DogInfoData):
     - 평점 및 키워드 확인
 
     출력 형식:
-    - feeds와 snacks 각각 최소 3개씩
-    - 각 항목에 아래 정보를 포함
-    - name: 제품의 정확한 이름
+    - feeds와 snacks 각각 3개씩
+    - 각 항목에 아래 정보를 포함 (description만 출력)
     - description: 제품 특징, 영양 성분, 어떤 강아지에게 적합한지 전문적으로 설명
-    - price: Naver 쇼핑 가격
-    - link: 상품 URL
 
     예시:
     {{
         "feeds": [
             {{
-                "name": "로얄캐닌 푸들 어덜트 3kg",
                 "description": "소형견 푸들을 위한 고단백 사료. 소화가 용이하며 털 건강과 면역력 강화에 도움을 줍니다. 활동량이 많은 성견에게 적합합니다.",
-                "price": "42800",
-                "link": "https://smartstore.naver.com/main/products/3448116638"
             }},
             ...
         ],
         "snacks": [
             {{
-                "name": "테비사사미 강아지간식 1kg",
                 "description": "부드러운 닭가슴살 기반 간식으로, 성장기 강아지나 소화가 예민한 반려견에게 적합. 단백질 함량이 높아 근육 발달에 도움.",
-                "price": "9390",
-                "link": "https://www.hmall.com/md/pda/itemPtc?ReferCode=429&slitmCd=2217016140&utm_source=naver&utm_medium=cps_pcs&utm_campaign=sale"
             }},
             ...
         ]
@@ -120,20 +107,64 @@ def feed_recommend(dog_info: DogInfoData):
 
     result = agent.invoke(dog_info.model_dump())
 
-    # messages에서 마지막 AIMessage 찾기
-    ai_message = None
-    for msg in result.get("messages", []):
+    messages = result.get("messages", [])
 
-        try:
-            if msg.content \
-                and "feeds" in msg.content \
-                and "snacks" in msg.content:
-                ai_message = json.loads(msg.content.strip("```json\n").strip("```"))
-        except:
-            continue
-        
-    feeds = ai_message["feeds"] if ai_message else []
-    snacks = ai_message["snacks"] if ai_message else []
+    # ToolMessage만 필터링
+    tool_messages = [msg for msg in messages if isinstance(msg, ToolMessage)]
+    ai_messages = [msg for msg in messages if isinstance(msg, AIMessage)]
 
-    return FeedRecommendationData(feeds=feeds,snacks=snacks)
+    feeds_message = json.loads(tool_messages[0].content)
+    snacks_message = json.loads(tool_messages[1].content)
+    description_message = json.loads(ai_messages[1].content)
 
+    if feeds_message is None or snacks_message is None or description_message is None:
+        print("ERROR :: LLM에서 데이터를 추출하지 못했습니다.")
+        print(f"ERROR :: {result}")
+        return None
+
+    feeds: List[FeedData] = [
+    FeedData(
+        title=item["title"],
+        description= description["description"],
+        price=int(item["price"]), 
+        link=item["link"],
+        image=item["image"]
+    )
+    for item, description in zip(feeds_message, description_message["feeds"])]
+
+    snacks: List[FeedData] = [
+    FeedData(
+        title=item["title"],
+        description= description["description"], 
+        price=int(item["price"]),
+        link=item["link"],
+        image=item["image"]
+    )
+    for item, description in zip(snacks_message, description_message["snacks"])]
+
+    return FeedRecommendationData(feeds=feeds, snacks=snacks)
+
+
+def product_card(name, desc, price, link, img):
+    st.markdown(
+        f"""
+        <div style="border:1px solid #ddd; border-radius:12px; padding:14px; margin-bottom:10px;">
+            <a href="{link}" target="_blank" style="text-decoration:none; color:#000;">
+                <img src="{img}" width="120" style="border-radius:8px; float:left; margin-right:14px;" />
+                <h4 style="margin:0;">{name}</h4>
+                <p style="margin:4px 0; font-size:14px;">{desc}</p>
+                <b style="color:#008000;">{format(price, ',')}원</b>
+            </a>
+            <div style="clear:both;"></div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+# product_card(
+#     name="닭가슴살 네츄럴 4kg + 덴탈껌 정품증정",
+#     desc="소형견을 위한 고단백 저지방 사료, 털과 면역력 강화에 도움",
+#     price=19900,
+#     link="https://smartstore.naver.com/main/products/11647514172",
+#     img="https://example.com/sample.jpg"
+# )

@@ -69,5 +69,17 @@ dog_info = DogInfoData(age=1,
                        breed="푸들",
                        gender=0,
                        weight=6.1)
-result = api_feed_recommend(dog_info)
-st.write(f"result : {result}")
+# result = api_feed_recommend(dog_info)
+# st.write(f"result : {result}")
+
+# result : 반환형 (FeedRecommendationData)
+# class FeedData(BaseModel):
+#     title: str = Field(description="제품명")
+#     description: str = Field(description="제품 설명")
+#     price: int = Field(description="가격")
+#     link: str = Field(description="출처 링크")
+#     image: str = Field(description="썸네일 이미지")
+
+# class ㅊ(BaseModel):
+#     feeds: List[FeedData] = Field(description="사료 추천 리스트")   
+#     snacks: List[FeedData] = Field(description="간식 추천 리스트")

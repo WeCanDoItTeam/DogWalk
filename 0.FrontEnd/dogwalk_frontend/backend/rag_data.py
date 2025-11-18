@@ -82,3 +82,5 @@ if __name__ == "__main__":
         print(f"\n질문: {query}")
         answer = get_dog_disease_recommendation(query)
         print(f"답변: {answer}\n")
+
+

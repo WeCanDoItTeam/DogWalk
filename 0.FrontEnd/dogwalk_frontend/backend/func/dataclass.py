@@ -49,10 +49,11 @@ class POIPlaceViewRequest(BaseModel):
     user_pos: UserPosData # 사용자 위치 정보
 
 class FeedData(BaseModel):
-    name: str = Field(description="제품명")
+    title: str = Field(description="제품명")
     description: str = Field(description="제품 설명")
     price: int = Field(description="가격")
     link: str = Field(description="출처 링크")
+    image: str = Field(description="썸네일 이미지")
 
 class FeedRecommendationData(BaseModel):
     feeds: List[FeedData] = Field(description="사료 추천 리스트")   
