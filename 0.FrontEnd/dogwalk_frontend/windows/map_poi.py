@@ -4,10 +4,8 @@ from folium.plugins import MarkerCluster
 from streamlit_folium import st_folium  # 상단으로 이동: streamlit-folium 설치 필수 (pip install streamlit-folium)
 from streamlit_geolocation import streamlit_geolocation
 from datetime import datetime
-
 import sys
 import os
-
 
 # 현재 파일 기준으로 상위(부모) 디렉터리 경로를 얻은 뒤, backend 하위 폴더를 붙임
 parent_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -28,15 +26,15 @@ def map_poi_window():
     radius = st.sidebar.number_input("탐색 반경 (km)", min_value=0.1, max_value=10.0, value=1.0, step=0.1)
     # session_state 기본값 초기화
     if "locations" not in st.session_state:
-        st.session_state["locations"] = []
+        st.session_state.locations = {}
 
     # 2) 위치 정보 확인
-    location = st.session_state.get("gps")
+    location = st.session_state.get("locations")
 
     # 1) 위치 불러오기 버튼
     if not (location and location.get("latitude")):
         if st.sidebar.button("📡 내 위치 불러오기"):
-            st.session_state["gps"] = streamlit_geolocation()
+            st.session_state.locations = streamlit_geolocation()
             #st.rerun()
     user_lat =float(7) 
     user_lon =float(7) 
@@ -49,12 +47,10 @@ def map_poi_window():
         st.stop()   # 여기서 종료해줘야 아래 코드가 user_lat 미정 상태로 실행되지 않음
 
     # 3) 위치 저장
-    st.session_state["locations"].append({
-        "user_lat": user_lat,
-        "user_lon": user_lon,
-        "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        "type": "current_location"
-    })
+    st.session_state.locations["user_lat"] = user_lat
+    st.session_state.locations["user_lon"] = user_lon
+    st.session_state.locations["timestamp"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    
     # 1) 현재 위치 확보 전
     if not (location and location.get("latitude")):
         st.sidebar.info("현재 위치가 확인되면 검색 기능이 활성화됩니다.")
@@ -151,4 +147,3 @@ def map_poi_window():
 
 if __name__ == "__main__":
     map_poi_window()
-    
