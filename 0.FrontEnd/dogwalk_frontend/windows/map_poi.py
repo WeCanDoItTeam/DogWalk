@@ -4,8 +4,10 @@ from folium.plugins import MarkerCluster
 from streamlit_folium import st_folium  # 상단으로 이동: streamlit-folium 설치 필수 (pip install streamlit-folium)
 from streamlit_geolocation import streamlit_geolocation
 from datetime import datetime
+
 import sys
 import os
+
 
 # 현재 파일 기준으로 상위(부모) 디렉터리 경로를 얻은 뒤, backend 하위 폴더를 붙임
 parent_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -24,39 +26,52 @@ def map_poi_window():
     st.sidebar.header("검색 조건")
     category = st.sidebar.selectbox("카테고리", ["culture", "eat", "walk", "hospital", "trip", "service", "shop"])  # dataclass.py에 맞춤
     radius = st.sidebar.number_input("탐색 반경 (km)", min_value=0.1, max_value=10.0, value=1.0, step=0.1)
-    # session_state 기본값 초기화
-    if "locations" not in st.session_state:
-        st.session_state.locations = {}
-
-    # 2) 위치 정보 확인
-    location = st.session_state.get("locations")
-
-    # 1) 위치 불러오기 버튼
-    if not (location and location.get("latitude")):
-        if st.sidebar.button("📡 내 위치 불러오기"):
-            st.session_state.locations = streamlit_geolocation()
-            #st.rerun()
-    user_lat =float(7) 
-    user_lon =float(7) 
-    if location and location.get("latitude") is not None:
-        user_lat = location["latitude"]
-        user_lon = location["longitude"]
-        st.sidebar.success(f"현재 위치: {user_lat:.6f}, {user_lon:.6f}")
-    else:
-        st.sidebar.info("아직 위치 정보가 없습니다. 버튼을 눌러 위치 권한을 허용하세요.")
-        st.stop()   # 여기서 종료해줘야 아래 코드가 user_lat 미정 상태로 실행되지 않음
-
-    # 3) 위치 저장
-    st.session_state.locations["user_lat"] = user_lat
-    st.session_state.locations["user_lon"] = user_lon
-    st.session_state.locations["timestamp"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     
+    location= []
+    # === 1. 위치 정보 초기화 ===
+    if "locations" not in st.session_state:
+        st.session_state.locations = []
+    if "location_loaded" not in st.session_state:
+        st.session_state.location_loaded = False
+
+    # === 2. Geolocation 컴포넌트 호출 ===
+    st.sidebar.markdown("### 📍 위치 정보")
+    if not st.session_state.location_loaded:
+        if st.sidebar.button("내 위치 불러오기", type="primary", use_container_width=True):
+            with st.spinner("위치 정보를 가져오는 중..."):
+                location = streamlit_geolocation()  # 여기서 브라우저 GPS 요청
+                if location and location.get("latitude") and location.get("longitude"):
+                    print("가져온 위치 정보(location):", location)
+                    st.session_state.locations.append({
+                        "user_lat": location["latitude"],
+                        "user_lon": location["longitude"],
+                        "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                    })
+                    st.session_state.location_loaded = True
+                    print("가져온 위치(st.session_state.locations):", st.session_state.locations)
+                    st.rerun()
+                else:
+                    st.sidebar.error("위치를 가져오지 못했습니다. 위치 권한을 확인해주세요.")
+        st.sidebar.info("위치를 불러오면 검색 기능을 사용할 수 있어요!")
+        st.info("좌측 사이드바에서 **내 위치 불러오기** 버튼을 눌러주세요.")
+        st.stop()        # ← 여기서 멈춤 → 아래 코드는 절대 실행되지 않음
+    location = st.session_state.locations[-1] if st.session_state.locations else []
+    # 현재 위치 표시
+    # location = st.session_state.locations
+    print("세션 위치(location):", location)
+    print("location[user_lat]:", location["user_lat"])
+    print("location[user_lon]:", location["user_lon"])
+    user_lat = location["user_lat"]
+    user_lon = location["user_lon"]
+
+    st.sidebar.markdown("### 현재 위치")
+    st.sidebar.success(f"{user_lat:.6f}\n{user_lon:.6f}")
+
     # 1) 현재 위치 확보 전
-    if not (location and location.get("latitude")):
+    if not (location):
         st.sidebar.info("현재 위치가 확인되면 검색 기능이 활성화됩니다.")
     else:
         # 2) 현재 위치 확보 후
-        #st.sidebar.success("현재 위치 확인됨!")
         # 검색 버튼
         if st.sidebar.button("POI 검색"):
             # 요청 데이터 생성
@@ -118,19 +133,19 @@ def map_poi_window():
                     st_folium(m, width=700, height=500, returned_objects=[])
                 
                 # POI 목록 테이블 표시
-                st.subheader("POI 목록")
-                poi_df = []
-                for poi in result.poi:
-                    poi_df.append({
-                        "이름": poi.place_nm,
-                        "카테고리": poi.category,
-                        "주소": poi.land_address,
-                        "위도": poi.latitude,
-                        "경도": poi.longitude,
-                        "경로 정보": poi.cours_dc,
-                        "제목": poi.poi_title
-                    })
-                st.dataframe(poi_df)
+                # st.subheader("POI 목록")
+                # poi_df = []
+                # for poi in result.poi:
+                #     poi_df.append({
+                #         "이름": poi.place_nm,
+                #         "카테고리": poi.category,
+                #         "주소": poi.land_address,
+                #         "위도": poi.latitude,
+                #         "경도": poi.longitude,
+                #         "경로 정보": poi.cours_dc,
+                #         "제목": poi.poi_title
+                #     })
+                # st.dataframe(poi_df)
             else:
                 st.warning("검색 결과가 없습니다. 조건을 변경해 보세요.")
 
