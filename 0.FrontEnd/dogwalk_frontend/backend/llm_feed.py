@@ -1,16 +1,14 @@
-from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.output_parsers import PydanticOutputParser
+import os
+import json
+import requests
+import streamlit as st
 from backend.func.dataclass import *
 from backend.func.openai_llm import *
-from langchain.agents import create_agent
-import os
-import requests
-from typing import List, Dict, Any
-import json
-import streamlit as st
+from typing import List, Dict
 from langchain.tools import tool
-from langchain_core.messages.tool import ToolMessage
+from langchain.agents import create_agent
 from langchain_core.messages import AIMessage
+from langchain_core.messages.tool import ToolMessage
 
 
 @tool
@@ -19,7 +17,7 @@ def naver_search(query: str, display: int = 5) -> List[Dict]:
     네이버 쇼핑 API를 이용해 강아지 사료/간식 정보를 검색합니다.
     - query: 검색할 키워드
     - display: 반환할 최대 결과 수
-    반환값: dict 리스트(title, url, price)
+    반환값: dict 리스트(title, url, price, image)
     """
     url = "https://openapi.naver.com/v1/search/shop.json"
     
