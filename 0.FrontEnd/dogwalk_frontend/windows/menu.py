@@ -8,7 +8,8 @@ from utils.menu import get_dogInfoList, set_image_path
 # 하단 고정 아이콘
 # ---------------------------
 def show_bottom_icons():
-    st.markdown("""
+    clicked = components.html(
+        """
         <style>
         .bottom-icons {
             position: fixed;
@@ -21,20 +22,45 @@ def show_bottom_icons():
             align-items: center;
             z-index: 9999;
         }
-        .bottom-icons a {
+        .bottom-icons span {
+            cursor: pointer;
             text-decoration: none;
             color: #666;
             font-size: 28px;
             transition: color 0.2s;
         }
-        .bottom-icons a:hover { color: #4CAF50; }
+        .bottom-icons span:hover { color: #4CAF50; }
         </style>
+
         <div class="bottom-icons">
-            <a href="https://github.com" target="_blank">🐙</a>
-            <a href="https://twitter.com" target="_blank">🐦</a>
-            <a href="https://streamlit.io" target="_blank">💡</a>
+            <span onclick="sendToStreamlit('github')">🐙</span>
+            <span onclick="sendToStreamlit('map_poi')">🐦</span>
+            <span onclick="sendToStreamlit('idea')">💡</span>
         </div>
-    """, unsafe_allow_html=True)
+
+        <script>
+        function sendToStreamlit(value) {
+            // Streamlit 프런트엔드의 이벤트 리스너로 메시지 전달
+            const streamlitMessage = { type: 'streamlit:sendValue', value: value };
+            window.parent.postMessage(streamlitMessage, '*');
+        }
+        </script>
+        """,
+        height=100,
+    )
+    # Streamlit에서 JavaScript message 받기
+    message = st.session_state.get("_js_message")
+
+    # JS에서 값을 전달하면 이 부분이 실행됨
+    if message == "map_poi":
+        st.session_state.page = "map_poi"
+        st.rerun()
+    elif message == "github":
+        st.session_state.page = "github"
+        st.rerun()
+    elif message == "idea":
+        st.session_state.page = "idea"
+        st.rerun()
 
 # ---------------------------
 # 강아지 정보 테이블
