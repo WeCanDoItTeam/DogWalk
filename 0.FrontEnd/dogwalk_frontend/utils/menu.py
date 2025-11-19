@@ -23,7 +23,7 @@ def get_dogInfoList():
             SELECT 
                 (CASE a.years WHEN 0 THEN CONCAT(a.months,'개월')
                             ELSE CONCAT(a.years,'년 ', a.months,'개월') END) AS age,
-                (CASE WHEN a.is_neutered = 'Y' THEN '중성화' ELSE '' END) AS is_neutered,
+                (CASE WHEN a.is_neutered = 'Y' THEN '중성화' ELSE '중성화 안함' END) AS is_neutered,
                 cc.code_nm AS breed,
                 name, gender, weight, img_path
             FROM (
