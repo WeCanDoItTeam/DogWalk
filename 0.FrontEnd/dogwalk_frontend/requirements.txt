@@ -18,3 +18,4 @@ folium==0.20.0
 streamlit-folium==0.25.3
 streamlit-geolocation==0.0.10
 streamlit-bridge==1.1.8
+streamlit-aggrid==1.1.8

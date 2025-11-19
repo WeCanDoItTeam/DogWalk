@@ -41,7 +41,7 @@ def register_dog_window():
     dog_weight = st.number_input("몸무게 (kg)", min_value=0.1, max_value=100.0, step=0.1, key="dog_weight")
     
     # is_neutered는 TINYINT(1)이므로 True/False로 입력받는 것이 적절
-    neutered_options = {True: '예', False: '아니오'}
+    neutered_options = {False: '아니오', True: '예'}
     is_neutered_label = st.radio("중성화 여부", options=list(neutered_options.values()), index=0, key="dog_neutered_radio")
     is_neutered_value = [k for k, v in neutered_options.items() if v == is_neutered_label][0]
 
