@@ -1,7 +1,7 @@
 from backend.func.cons import *
 from backend.func.dataclass import *
 from backend.func.openai_llm import *
-from backend.func.redis_connect import *
+from backend.func.redis_connect import r
 
 #=========== [ POI 요청 메서드 ] =============
 

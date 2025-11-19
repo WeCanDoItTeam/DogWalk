@@ -3,6 +3,8 @@ from windows.login import login_window
 from windows.register_user import register_user_window
 from windows.register_dog import register_dog_window
 from windows.menu import menu_window
+from windows.update_dog import update_dog_window
+from windows.map_poi import map_poi_window
 
 # 페이지 구성을 넓게 사용 (1번만 명시)
 st.set_page_config(layout="wide")
@@ -24,6 +26,10 @@ def main():
         register_dog_window()
     elif st.session_state.page == 'menu':
         menu_window()
+    elif st.session_state.page == 'update_dog':
+        update_dog_window()
+    elif st.session_state.page == 'map_poi':
+        map_poi_window()
     else:
         # 오류 처리 또는 기본 페이지로 리다이렉트
         st.session_state.page = 'login'
