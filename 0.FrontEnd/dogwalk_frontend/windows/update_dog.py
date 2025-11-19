@@ -1,7 +1,7 @@
 import streamlit as st
 import mysql.connector
 from dbmanager import get_connection
-from typing import Optional, Dict, Any, List, Tuple
+from typing import Optional, Dict, Any, List, Tuple, Set
 from datetime import date, timedelta
 from utils.breed import get_breed_name
 from utils.dog_details import register_dog_and_details
@@ -288,9 +288,177 @@ def process_vaccine_updates(dog_id: int, user_records: Dict[int, date], old_reco
             cursor.close()
             conn.close()
 
+def get_all_personalities() -> Optional[List[str]]:
+    """
+    comm_code 테이블에서 모든 성격 특성 목록(code_nm)을 조회합니다.
+    UI 옵션으로 사용하기 위해 리스트<str> 형태로 반환합니다.
+    """
+    conn = None
+
+    try:
+        conn = get_connection()
+        cursor = conn.cursor()
+        
+        # code_nm만 조회하여 리스트로 반환
+        query = "SELECT code_nm FROM comm_code WHERE code_cd = 'personalities' ORDER BY code_id;"
+        cursor.execute(query)
+        
+        # (성격 이름) 튜플 리스트를 단일 리스트로 평탄화
+        return [row[0] for row in cursor.fetchall()]
+        
+    except mysql.connector.Error as err:
+        print(f"성격 목록 조회 오류: {err}")
+        return None
+    finally:
+        if conn and conn.is_connected():
+            cursor.close()
+            conn.close()
+
+def get_dog_personalities_records(dog_id: int) -> Set[str]:
+    """
+    특정 반려견의 기존 성격 ID(personality_id) 목록을 조회합니다.
+    
+    :param dog_id: 반려견 ID
+    :return: 기존에 등록된 성격 ID(char)들의 집합(Set)
+    """
+    conn = None
+
+    try:
+        conn = get_connection()
+        cursor = conn.cursor()
+        
+        query = "SELECT personality_id FROM dog_personalities WHERE dog_id = %s;"
+        cursor.execute(query, (dog_id,))
+        
+        # ID 집합(Set) 형태로 반환 (빠른 비교를 위함)
+        return {row[0] for row in cursor.fetchall()}
+        
+    except mysql.connector.Error as err:
+        print(f"기존 성격 기록 조회 오류: {err}")
+        return set() # 오류 발생 시 빈 집합 반환
+    finally:
+        if conn and conn.is_connected():
+            cursor.close()
+            conn.close()
+
+def display_personalities_input(dog_id: int):
+    """
+    성격 특성 멀티셀렉트 UI를 표시하고 초기값을 설정합니다.
+    
+    :param dog_id: 반려견 ID
+    :return: 사용자가 선택한 성격 이름 리스트, 기존 성격 ID 집합
+    """
+    
+    # 1. 옵션 및 기존 기록 조회
+    all_personality_names = get_all_personalities() # 예: ['활발함', '차분함', '겁쟁이']
+    if not all_personality_names:
+        st.error("성격 특성 목록을 불러올 수 없습니다.")
+        return [], set()
+
+    # 2. 기존 성격 ID 목록 조회
+    existing_personality_ids = get_dog_personalities_records(dog_id) # 예: {'1', '3'}
+
+    # 3. ID를 이름으로 매핑 (UI 초기값 설정을 위해)
+    #    -> code_nm (이름)을 찾기 위해 code_id (ID)와의 매핑이 필요합니다.
+    
+    # 임시: ID-이름 매핑을 위해 DB에서 code_id와 code_nm을 다시 조회해야 합니다.
+    # 효율성을 위해 get_all_personalities()를 수정하여 Dict[ID: Name] 형태로 가져오는 것이 좋습니다.
+    # 여기서는 간단히 ID-이름 맵을 함수 내에서 재조회한다고 가정합니다.
+    
+    # 🚨 주의: 아래 get_personality_map() 함수는 예시이며, 실제 DB 조회 함수로 대체해야 합니다.
+    personality_name_to_id_map = get_personality_map_name_to_id() # {'활발함': '1', '차분함': '2', ...}
+    
+    # 4. 멀티셀렉트 초기값 설정
+    initial_selection_names = []
+    
+    for name, id_ in personality_name_to_id_map.items():
+        if id_ in existing_personality_ids:
+            initial_selection_names.append(name)
+            
+    st.subheader("🐕 성격 특성")
+    
+    selected_personalities_names = st.multiselect(
+        "강아지의 성격을 선택해 주세요",
+        options=all_personality_names,
+        default=initial_selection_names, # <--- 기존 기록을 초기값으로 설정
+        key=f"dog_personalities_select_{dog_id}"
+    )
+    
+    # DB 업데이트 함수에서 사용할 수 있도록 기존 ID 집합도 반환
+    return selected_personalities_names, existing_personality_ids
 
 
+def process_personalities_updates(dog_id: int, selected_names: List[str], existing_ids: Set[str]) -> bool:
+    """
+    사용자가 선택한 성격 특성을 기존 기록과 비교하여 dog_personalities 테이블에 반영합니다.
+    
+    :param dog_id: 반려견 ID
+    :param selected_names: 사용자가 멀티셀렉트로 선택한 성격 이름 리스트
+    :param existing_ids: DB에 기존에 등록되어 있던 성격 ID 집합
+    :return: 처리 성공 여부
+    """
+    conn = None
+    try:
+        conn = get_connection()
+        cursor = conn.cursor()
+        
+        # 1. 이름 -> ID 변환 맵 재구성 (가정: get_personality_map_name_to_id()가 ID를 가져옴)
+        name_to_id_map = get_personality_map_name_to_id()
+        
+        # 2. 현재 UI에서 선택된 성격 ID 집합 계산
+        current_selected_ids = {name_to_id_map[name] for name in selected_names if name in name_to_id_map}
+        
+        # 3. [DELETE] 기존에는 있었지만, 현재 선택 목록에서 빠진 성격 (삭제 대상)
+        ids_to_delete = existing_ids.difference(current_selected_ids)
+        if ids_to_delete:
+            placeholders = ', '.join(['%s'] * len(ids_to_delete))
+            delete_query = f"DELETE FROM dog_personalities WHERE dog_id = %s AND personality_id IN ({placeholders});"
+            delete_values = [dog_id] + list(ids_to_delete)
+            cursor.execute(delete_query, tuple(delete_values))
 
+        # 4. [INSERT] 현재 새로 선택되었지만, 기존 기록에는 없던 성격 (추가 대상)
+        ids_to_insert = current_selected_ids.difference(existing_ids)
+        if ids_to_insert:
+            insert_query = "INSERT INTO dog_personalities (dog_id, personality_id) VALUES (%s, %s);"
+            insert_values = [(dog_id, p_id) for p_id in ids_to_insert]
+            cursor.executemany(insert_query, insert_values)
+
+        conn.commit()
+        return True
+
+    except mysql.connector.Error as err:
+        print(f"성격 특성 업데이트 오류 발생: {err}")
+        if conn and conn.is_connected():
+            conn.rollback()
+        return False
+    finally:
+        if conn and conn.is_connected():
+            cursor.close()
+            conn.close()
+
+# ----------------------------------------------------------------------
+# 🚨 유틸리티 함수 (실제 환경에 맞게 구현 필요) 🚨
+# ----------------------------------------------------------------------
+def get_personality_map_name_to_id() -> Dict[str, str]:
+    """
+    성격 이름(Name)을 성격 ID(ID)로 매핑하는 딕셔너리를 반환합니다.
+    (실제로는 get_all_personalities를 수정하거나 다른 DB 함수를 호출해야 함)
+    """
+    conn = None
+    try:
+        conn = get_connection()
+        cursor = conn.cursor()
+        query = "SELECT code_nm, code_id FROM comm_code WHERE code_cd = 'personalities';"
+        cursor.execute(query)
+        # {code_nm: code_id} 형태로 딕셔너리 생성
+        return {row[0]: row[1] for row in cursor.fetchall()}
+    except Exception as e:
+        print(f"매핑 로드 오류: {e}")
+        return {}
+    finally:
+        if conn and conn.is_connected():
+            cursor.close()
+            conn.close()
 
 def update_dog_window() :
     
@@ -319,7 +487,7 @@ def update_dog_window() :
     #     print(f"--- 조회 실패 ---")
     #     print(f"user_id '{target_user_id}'와 dog_id '{target_dog_id}'에 해당하는 정보가 없습니다.")
 
-    st.title("🐶 강아지 기초정보 변경")
+    st.title("🐶 강아지 정보 변경")
     dog_name = st.text_input("강아지 이름", value = dog_info['name'], key="dog_name", max_chars=50)
     dog_birthdate = st.date_input("생일", value=dog_info['birthdate'], 
                                   min_value=date.today() - timedelta(days=36*365), 
@@ -368,8 +536,9 @@ def update_dog_window() :
         user_records, old_records_map = display_vaccination_inputs(all_vaccines, existing_records)
      
 
-    # # 실제로 입력된 성격만 Display
-    # selected_personality = 
+    ## 성격 변경 ##
+    all_personalities = get_all_personalities() 
+    selected_personalities_names, existing_personality_ids = display_personalities_input(target_dog_id)
 
     
     if st.button("변경 등록", key="update_dog_register"):
@@ -390,8 +559,14 @@ def update_dog_window() :
         result = update_dog_info(target_user_id, target_dog_id, dog_data)
         # 백신정보 변경
         v_result = process_vaccine_updates(target_dog_id, user_records, old_records_map)
+        # 성격 변경
+        p_result = process_personalities_updates(
+                target_dog_id, 
+                selected_personalities_names, 
+                existing_personality_ids
+            )
 
-        if result and v_result:
+        if result or v_result or p_result:
             # 5. 성공 시 세션 상태 업데이트 및 메뉴로 전환
             # st.session_state.logged_in = True
             # st.session_state.user_id = target_user_id # 신규 등록의 경우 temp_user_id를 user_id로 확정
