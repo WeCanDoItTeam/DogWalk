@@ -2,11 +2,31 @@ import streamlit as st
 from backend.main import api_chatbot
 import threading
 import time
+from streamlit import _bottom 
 
 def chatbot_window() :
     st.set_page_config(page_title="반려견 ChatBot", layout="wide")
-    st.title("🐶 Dog-GPT 🐾")
-    st.text("반려견에 대해 궁금한 것을 알려주는 손 안의 수의사!")
+    st.markdown("""
+        <style>
+            .sticky-header {
+                position: fixed;
+                top: 0;
+                z-index: 1000;
+                width: 100vw; 
+                background-color: white;  /* 배경색 지정 안 하면 투명 */
+                padding: 40px 0 10px 0;  /* 상단 40px, 하단 10px */
+                border-bottom: 1px solid #ddd; /* optional */
+            }
+        </style>
+    """, unsafe_allow_html=True)
+
+    # 상단 고정 영역
+    st.markdown("""
+    <div class="sticky-header">
+        <h1>🐶 Dog-GPT 🐾</h1>
+        <p>반려견에 대해 궁금한 것을 알려주는 손 안의 수의사!</p>
+    </div>
+    """, unsafe_allow_html=True)
 
     if "chat_history" not in st.session_state:
         st.session_state["chat_history"] = []
@@ -86,4 +106,6 @@ def chatbot_window() :
         # 세션 상태 업데이트
         st.session_state["chat_history"][-1] = (prompt_text, response["answer"])
 
+    with _bottom:
+        st.markdown("<div style='margin: 70px;'></div>", unsafe_allow_html=True)
 
