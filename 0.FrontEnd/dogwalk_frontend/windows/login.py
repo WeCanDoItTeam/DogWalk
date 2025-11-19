@@ -45,8 +45,8 @@ def login_window():
     if 'dog_id' not in st.session_state: # Maria DB 접근을 위한 dog_id도 세션에 저장
         st.session_state.dog_id = None
 
-    user_id = st.text_input(label="", placeholder="사용자 아이디")
-    user_passwd = st.text_input(label="", placeholder="비밀번호", type="password")
+    user_id = st.text_input(label="아이디 입력", placeholder="사용자 아이디",label_visibility="hidden")
+    user_passwd = st.text_input(label="비밀번호 입력", placeholder="비밀번호", type="password",label_visibility="hidden")
 
     # 차후 클릭할 수 있게 기능 추가 예정
     st.write("<b>비밀번호를 잊으셨나요?</b>", unsafe_allow_html=True)

@@ -519,14 +519,15 @@ def update_dog_window() :
     print("성공적인 입력정보")
     
     # 중성화 처리
-    if dog_info['is_neutered'] == 0:
+    if int(dog_info['is_neutered']) == 0:    # DB에 Char로 구현 INT로 변환 INDEX 구현
         n_index=0
     else:
         n_index=1
-    neutered_options = {True: '예', False: '아니오'}
+    
+    neutered_options = {False: '아니오', True: '예'}
     is_neutered_label = st.radio("중성화 여부", options=list(neutered_options.values()), index=n_index, key="dog_neutered_radio")
     is_neutered_value = [k for k, v in neutered_options.items() if v == is_neutered_label][0]
-
+    
     
     # 백신 접종일자 변경 ##
     all_vaccines = get_all_vaccines()
@@ -559,7 +560,7 @@ def update_dog_window() :
         result = update_dog_info(target_user_id, target_dog_id, dog_data)
         # 백신정보 변경
         v_result = process_vaccine_updates(target_dog_id, user_records, old_records_map)
-        # 성격 변경
+        # 성격정보 변경
         p_result = process_personalities_updates(
                 target_dog_id, 
                 selected_personalities_names, 

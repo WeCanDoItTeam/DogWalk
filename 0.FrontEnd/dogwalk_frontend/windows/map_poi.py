@@ -26,7 +26,8 @@ def map_poi_window():
     st.sidebar.header("검색 조건")
     category = st.sidebar.selectbox("카테고리", ["culture", "eat", "walk", "hospital", "trip", "service", "shop"])  # dataclass.py에 맞춤
     radius = st.sidebar.number_input("탐색 반경 (km)", min_value=0.1, max_value=10.0, value=1.0, step=0.1)
-    
+    user_lat, user_lon = 0.0, 0.0
+
     location= []
     # === 1. 위치 정보 초기화 ===
     if "locations" not in st.session_state:
@@ -48,27 +49,26 @@ def map_poi_window():
                         "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                     })
                     st.session_state.location_loaded = True
-                    print("가져온 위치(st.session_state.locations):", st.session_state.locations)
+                    # print("가져온 위치(st.session_state.locations):", st.session_state.locations)
                     st.rerun()
                 else:
                     st.sidebar.error("위치를 가져오지 못했습니다. 위치 권한을 확인해주세요.")
-        st.sidebar.info("위치를 불러오면 검색 기능을 사용할 수 있어요!")
         st.info("좌측 사이드바에서 **내 위치 불러오기** 버튼을 눌러주세요.")
-        st.stop()        # ← 여기서 멈춤 → 아래 코드는 절대 실행되지 않음
-    location = st.session_state.locations[-1] if st.session_state.locations else []
-    # 현재 위치 표시
-    # location = st.session_state.locations
-    print("세션 위치(location):", location)
-    print("location[user_lat]:", location["user_lat"])
-    print("location[user_lon]:", location["user_lon"])
-    user_lat = location["user_lat"]
-    user_lon = location["user_lon"]
-
-    st.sidebar.markdown("### 현재 위치")
-    st.sidebar.success(f"{user_lat:.6f}\n{user_lon:.6f}")
+        # st.stop()        # ← 여기서 멈춤 → 아래 코드는 절대 실행되지 않음
+        location = st.session_state.locations[-1] if st.session_state.locations else []
+        # 현재 위치 표시
+        # location = st.session_state.locations
+        print("세션 위치(location):", location)
+        # print("location[user_lat]:", location["user_lat"])
+        # print("location[user_lon]:", location["user_lon"])
+        if location:
+            user_lat = location["user_lat"]
+            user_lon = location["user_lon"]
+            st.sidebar.markdown("### 현재 위치")
+            st.sidebar.success(f"{user_lat:.6f}\n{user_lon:.6f}")
 
     # 1) 현재 위치 확보 전
-    if not (location):
+    if not st.session_state.location_loaded:
         st.sidebar.info("현재 위치가 확인되면 검색 기능이 활성화됩니다.")
     else:
         # 2) 현재 위치 확보 후
@@ -132,20 +132,6 @@ def map_poi_window():
                 with map_container.container():
                     st_folium(m, width=700, height=500, returned_objects=[])
                 
-                # POI 목록 테이블 표시
-                # st.subheader("POI 목록")
-                # poi_df = []
-                # for poi in result.poi:
-                #     poi_df.append({
-                #         "이름": poi.place_nm,
-                #         "카테고리": poi.category,
-                #         "주소": poi.land_address,
-                #         "위도": poi.latitude,
-                #         "경도": poi.longitude,
-                #         "경로 정보": poi.cours_dc,
-                #         "제목": poi.poi_title
-                #     })
-                # st.dataframe(poi_df)
             else:
                 st.warning("검색 결과가 없습니다. 조건을 변경해 보세요.")
 
