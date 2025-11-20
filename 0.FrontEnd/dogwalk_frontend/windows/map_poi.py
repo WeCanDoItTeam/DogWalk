@@ -86,7 +86,56 @@ def map_poi_window():
     else:
         # 2) 현재 위치 확보 후
         # 검색 버튼
-        m = folium.Map(location=[37.5642135, 127.0016985], zoom_start=15)
+        if (user_lat and user_lon):
+            m = folium.Map(location=[user_lat, user_lon], zoom_start=15)
+            marker_cluster = MarkerCluster().add_to(m)
+            
+            user_pos = UserPosData(user_lat=user_lat, user_lon=user_lon)
+            request_data = POIPlaceViewRequest(category=category, radius=radius, user_pos=user_pos)
+            
+            with st.spinner("POI 데이터를 불러오는 중..."):
+                result = api_poi_placeview(request_data)
+            
+            if result and hasattr(result, 'poi') and result.poi:
+                for poi in result.poi:
+                    # 팝업 정보
+                    popup_text = f"""
+                    <b>{poi.place_nm}</b><br>
+                    주소: {poi.land_address}<br>
+                    {f"경로: {poi.cours_dc}<br>" if poi.cours_dc else ""}{f"제목: {poi.poi_title}" if poi.poi_title else ""}
+                    """
+                    
+                    # 마커 색상: 카테고리에 따라 동적
+                    color_map = {
+                        'walk': 'blue',
+                        'eat': 'red',
+                        'culture': 'green',
+                        'hospital': 'orange',
+                        'trip': 'purple',
+                        'service': 'darkblue',
+                        'shop': 'pink'
+                    }
+                    icon_color = color_map.get(poi.category, 'gray')
+                    
+                    # 마커 추가 (클러스터링)
+                    folium.Marker(
+                        location=[poi.latitude, poi.longitude],
+                        popup=folium.Popup(popup_text, max_width=300),
+                        tooltip=poi.place_nm,
+                        icon=folium.Icon(color=icon_color, icon='info-sign')
+                    ).add_to(marker_cluster)
+                
+                # 사용자 위치 마커 (빨간 원)
+                folium.CircleMarker(
+                    location=[user_lat, user_lon],
+                    radius=10,
+                    popup="사용자 위치",
+                    color='red',
+                    fill=True,
+                    fillColor='red'
+                ).add_to(m)
+        else:
+            m = folium.Map(location=[37.5642135, 127.0016985], zoom_start=15)
         map_container = st.empty()  # 컨테이너로 감싸서 안정화
         with map_container.container():
             st_folium(m, width=700, height=500, returned_objects=[])
