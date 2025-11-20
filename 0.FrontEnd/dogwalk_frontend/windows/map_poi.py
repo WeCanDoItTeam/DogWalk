@@ -24,8 +24,8 @@ def map_poi_window():
 
     # 사용자 입력 섹션
     st.sidebar.header("검색 조건")
-    category = st.sidebar.selectbox("카테고리", ["culture", "eat", "walk", "hospital", "trip", "service", "shop"])  # dataclass.py에 맞춤
-    radius = st.sidebar.number_input("탐색 반경 (km)", min_value=0.1, max_value=10.0, value=1.0, step=0.1)
+    category = st.sidebar.selectbox("카테고리", ["walk", "culture", "eat", "hospital", "trip", "service", "shop"])  # dataclass.py에 맞춤
+    radius = st.sidebar.number_input("탐색 반경 (km)", min_value=0.1, max_value=10.0, value=3.0, step=1.0)
     user_lat, user_lon = 0.0, 0.0
 
     location_loaded = False
@@ -58,6 +58,10 @@ def map_poi_window():
             else:
                 st.sidebar.error("위치를 가져오지 못했습니다. 위치 권한을 확인해주세요.")
         st.info("**내 위치 불러오기** 버튼을 눌러주세요.")
+        map_container = st.empty()  # 컨테이너로 감싸서 안정화
+        m = folium.Map(location=[37.5642135, 127.0016985], zoom_start=15)
+        with map_container.container():
+            st_folium(m, width=700, height=500, returned_objects=[])
         st.stop()        # ← 여기서 멈춤 → 아래 코드는 절대 실행되지 않음
     if st.session_state.locations:
         location2 = st.session_state.locations[-1]
@@ -75,13 +79,18 @@ def map_poi_window():
         # st.button
     # if not side_bar:
     #     st.info(">> 버튼을 눌러 메뉴에서 검색해주세요.")
-
+    
     # 1) 현재 위치 확보 전
     if not (location2):
         st.sidebar.info("현재 위치가 확인되면 검색 기능이 활성화됩니다.")
     else:
         # 2) 현재 위치 확보 후
         # 검색 버튼
+        m = folium.Map(location=[37.5642135, 127.0016985], zoom_start=15)
+        map_container = st.empty()  # 컨테이너로 감싸서 안정화
+        with map_container.container():
+            st_folium(m, width=700, height=500, returned_objects=[])
+                
         if st.sidebar.button("POI 검색"):
             # 요청 데이터 생성
             user_pos = UserPosData(user_lat=user_lat, user_lon=user_lon)
@@ -137,7 +146,7 @@ def map_poi_window():
                 
                 # 지도 표시: 빈 컨테이너로 동적 업데이트 (재렌더링 안정화)
                 #st.subheader("개이버 플레이스 지도")
-                map_container = st.empty()  # 컨테이너로 감싸서 안정화
+                map_container.empty()  # 컨테이너로 감싸서 안정화
                 with map_container.container():
                     st_folium(m, width=700, height=500, returned_objects=[])
                 
