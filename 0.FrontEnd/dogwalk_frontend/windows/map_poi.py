@@ -68,9 +68,10 @@ def map_poi_window():
                 st.sidebar.error("위치를 가져오지 못했습니다. 위치 권한을 확인해주세요.")
         st.info("**내 위치 불러오기** 버튼을 눌러주세요.")
         map_container = st.empty()  # 컨테이너로 감싸서 안정화
+        map_container.empty()
         m = folium.Map(location=[37.5642135, 127.0016985], zoom_start=15)
         with map_container.container():
-            st_folium(m, width=700, height=500, returned_objects=[])
+            st_folium(m, width=700, height=500, returned_objects=[], key="basic_map")
         st.stop()        # ← 여기서 멈춤 → 아래 코드는 절대 실행되지 않음
     if st.session_state.locations:
         location2 = st.session_state.locations[-1]
@@ -146,67 +147,67 @@ def map_poi_window():
         map_container = st.empty()  # 컨테이너로 감싸서 안정화
         map_container.empty()
         with map_container.container():
-            st_folium(m, width=700, height=500, returned_objects=[])
+            st_folium(m, width=700, height=500, returned_objects=[],key="main_map2")
                 
-        if st.sidebar.button("POI 검색"):
-            # 요청 데이터 생성
-            user_pos = UserPosData(user_lat=user_lat, user_lon=user_lon)
-            request_data = POIPlaceViewRequest(category=category, radius=radius, user_pos=user_pos)
+        # if st.sidebar.button("POI 검색"):
+        #     # 요청 데이터 생성
+        #     user_pos = UserPosData(user_lat=user_lat, user_lon=user_lon)
+        #     request_data = POIPlaceViewRequest(category=category, radius=radius, user_pos=user_pos)
             
-            # API 호출
-            with st.spinner("POI 데이터를 불러오는 중..."):
-                result = api_poi_placeview(request_data)
+        #     # API 호출
+        #     with st.spinner("POI 데이터를 불러오는 중..."):
+        #         result = api_poi_placeview(request_data)
             
-            if result and hasattr(result, 'poi') and result.poi:
-                # 지도 생성 (사용자 위치 중심)
-                m = folium.Map(location=[user_lat, user_lon], zoom_start=15)
-                marker_cluster = MarkerCluster().add_to(m)
+        if not(result and hasattr(result, 'poi') and result.poi):
+        #         # 지도 생성 (사용자 위치 중심)
+        #         m = folium.Map(location=[user_lat, user_lon], zoom_start=15)
+        #         marker_cluster = MarkerCluster().add_to(m)
                 
-                # POI 데이터로 마커 추가
-                for poi in result.poi:
-                    # 팝업 정보
-                    popup_text = f"""
-                    <b>{poi.place_nm}</b><br>
-                    주소: {poi.land_address}<br>
-                    {f"경로: {poi.cours_dc}<br>" if poi.cours_dc else ""}{f"제목: {poi.poi_title}" if poi.poi_title else ""}
-                    """
+        #         # POI 데이터로 마커 추가
+        #         for poi in result.poi:
+        #             # 팝업 정보
+        #             popup_text = f"""
+        #             <b>{poi.place_nm}</b><br>
+        #             주소: {poi.land_address}<br>
+        #             {f"경로: {poi.cours_dc}<br>" if poi.cours_dc else ""}{f"제목: {poi.poi_title}" if poi.poi_title else ""}
+        #             """
                     
-                    # 마커 색상: 카테고리에 따라 동적
-                    color_map = {
-                        'walk': 'blue',
-                        'eat': 'red',
-                        'culture': 'green',
-                        'hospital': 'orange',
-                        'trip': 'purple',
-                        'service': 'darkblue',
-                        'shop': 'pink'
-                    }
-                    icon_color = color_map.get(poi.category, 'gray')
+        #             # 마커 색상: 카테고리에 따라 동적
+        #             color_map = {
+        #                 'walk': 'blue',
+        #                 'eat': 'red',
+        #                 'culture': 'green',
+        #                 'hospital': 'orange',
+        #                 'trip': 'purple',
+        #                 'service': 'darkblue',
+        #                 'shop': 'pink'
+        #             }
+        #             icon_color = color_map.get(poi.category, 'gray')
                     
-                    # 마커 추가 (클러스터링)
-                    folium.Marker(
-                        location=[poi.latitude, poi.longitude],
-                        popup=folium.Popup(popup_text, max_width=300),
-                        tooltip=poi.place_nm,
-                        icon=folium.Icon(color=icon_color, icon='info-sign')
-                    ).add_to(marker_cluster)
+        #             # 마커 추가 (클러스터링)
+        #             folium.Marker(
+        #                 location=[poi.latitude, poi.longitude],
+        #                 popup=folium.Popup(popup_text, max_width=300),
+        #                 tooltip=poi.place_nm,
+        #                 icon=folium.Icon(color=icon_color, icon='info-sign')
+        #             ).add_to(marker_cluster)
                 
-                # 사용자 위치 마커 (강아지)
-                folium.Marker(
-                    location=[user_lat, user_lon],
-                    radius=10,
-                    tooltip="사용자 위치",
-                    icon=custom_icon
-                ).add_to(m)
+        #         # 사용자 위치 마커 (강아지)
+        #         folium.Marker(
+        #             location=[user_lat, user_lon],
+        #             radius=10,
+        #             tooltip="사용자 위치",
+        #             icon=custom_icon
+        #         ).add_to(m)
                 
-                # 지도 표시: 빈 컨테이너로 동적 업데이트 (재렌더링 안정화)
-                #st.subheader("개이버 플레이스 지도")
-                map_container.empty()  # 컨테이너로 감싸서 안정화
-                with map_container.container():
-                    st_folium(m, width=700, height=500, returned_objects=[])
+        #         # 지도 표시: 빈 컨테이너로 동적 업데이트 (재렌더링 안정화)
+        #         #st.subheader("개이버 플레이스 지도")
+        #         map_container.empty()  # 컨테이너로 감싸서 안정화
+        #         with map_container.container():
+        #             st_folium(m, width=700, height=500, returned_objects=[],key="main_map")
                 
-            else:
-                st.warning("검색 결과가 없습니다. 조건을 변경해 보세요.")
+            # else:
+            st.warning("검색 결과가 없습니다. 조건을 변경해 보세요.")
 
     # 참고: 브라우저 위치 자동 사용 시, 아래 JavaScript 컴포넌트 추가 가능
     # st.components.v1.html("""
