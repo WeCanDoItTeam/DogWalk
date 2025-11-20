@@ -1,72 +1,115 @@
 import streamlit as st
-from PIL import Image
-import io
-import base64
+from utils.menu import *
+from st_bridge import bridge, html
+from utils.menu import image_to_base64
 
-st.set_page_config(layout="wide")
+st.set_page_config(page_title="회원가입", layout="centered")
 
-# 1️⃣ 전체 페이지 배경색 연노랑
-st.markdown("""
-    <style>
-    .stApp {
-        background-color: #FFFFE0;
-    }
-    </style>
-""", unsafe_allow_html=True)
+# Base64 변환
+bg_img = image_to_base64("assets/ui/register_background.jpg")
 
-# 2️⃣ 이미지 불러오기
-dog_img = Image.open("assets/dog_logo.png").convert("RGBA")
-mask_img = Image.open("assets/ui/Mask Group_trs.png").convert("L")
+# HTML + CSS + JS 삽입
+html(
+    f"""
+<style>
+    [data-testid="stAppViewContainer"] {{
+        background-image: url("data:image/jpg;base64,{bg_img}");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        margin: 0;
+        padding: 0;
+        font-family: 'Arial', sans-serif;
+    }}
 
-# 3️⃣ 마스크 적용
-mask_width, mask_height = mask_img.size
-dog_width, dog_height = dog_img.size
+    .card {{
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, 20%);
+        width: 360px;
+        padding: 40px 30px;
+        background: rgba(255,255,255,0.6);
+        border-radius: 24px;
+        backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }}
 
-# 폭에 맞춰 비율 유지
-new_height = int(dog_height * (mask_width / dog_width))
-dog_resized = dog_img.resize((mask_width, new_height))
+    .card h2 {{
+        text-align: center;
+        color: #2ecc71;
+        margin-bottom: 30px;
+    }}
 
-# 높이 맞추기
-if new_height > mask_height:
-    top = (new_height - mask_height) // 2
-    dog_resized = dog_resized.crop((0, top, mask_width, top + mask_height))
-elif new_height < mask_height:
-    canvas = Image.new("RGBA", (mask_width, mask_height), (0, 0, 0, 0))
-    top = (mask_height - new_height) // 2
-    canvas.paste(dog_resized, (0, top))
-    dog_resized = canvas
+    .card input {{
+        width: 100%;
+        padding: 14px;
+        margin-bottom: 16px;
+        border-radius: 12px;
+        border: 1px solid #ddd;
+        font-size: 16px;
+        box-sizing: border-box;
+    }}
 
-# 4️⃣ 투명 부분을 연노랑으로 채움
-bg = Image.new("RGBA", dog_resized.size, (255, 255, 224, 255))  # 연노랑
-header_img = Image.composite(dog_resized, bg, mask_img)
+    .card button {{
+        width: 100%;
+        padding: 14px;
+        font-size: 16px;
+        border: none;
+        border-radius: 12px;
+        background-color: #2ecc71;
+        color: white;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }}
 
-# 5️⃣ base64 변환
-buffered = io.BytesIO()
-header_img.save(buffered, format="PNG")
-img_str = base64.b64encode(buffered.getvalue()).decode()
+    .card button:hover {{
+        background-color: #27ae60;
+    }}
 
-st.markdown("""
-    <style>
-        .top-header-img {
-            position: fixed;
-            top: 0;
-            width: 100%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin: 0;  /* 상하 여백 */
-        }
-        .top-header-img img {
-            width: 80%;       /* 화면폭 80% */
-            height: auto;
-            display: block;
-        }
-    </style>
-""", unsafe_allow_html=True)
+    .error {{
+        color: red;
+        font-size: 14px;
+        margin-bottom: 12px;
+    }}
+</style>
 
-# 7️⃣ HTML로 출력
-st.markdown(f"""
-    <div class="top-header-img">
-        <img src="data:image/png;base64,{img_str}" />
-    </div>
-""", unsafe_allow_html=True)
+<div class="card">
+    <h2>회원가입</h2>
+
+    <div id="error-msg" class="error"></div>
+
+    <input type="text" id="user_id" placeholder="아이디">
+    <input type="password" id="pw" placeholder="비밀번호">
+    <input type="password" id="pw2" placeholder="비밀번호 확인">
+    <button onclick="register()">다음</button>
+</div>
+
+<script>
+function register() {{
+    const userId = document.getElementById('user_id').value.trim();
+    const pw = document.getElementById('pw').value;
+    const pw2 = document.getElementById('pw2').value;
+    const errorMsg = document.getElementById('error-msg');
+
+    errorMsg.textContent = '';
+
+    if (!userId || !pw || !pw2) {{
+        errorMsg.textContent = '모든 항목을 입력해주세요.';
+        return;
+    }}
+
+    if (pw !== pw2) {{
+        errorMsg.textContent = '비밀번호가 일치하지 않습니다.';
+        return;
+    }}
+
+    if (userId.length > 20 || pw.length > 20) {{
+        errorMsg.textContent = '아이디와 비밀번호는 20자 이내로 입력해야 합니다.';
+        return;
+    }}
+}}
+</script>
+"""
+)

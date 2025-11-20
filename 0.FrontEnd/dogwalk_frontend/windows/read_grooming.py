@@ -4,8 +4,8 @@ from datetime import date
 from utils.grooming import *
 
 def read_grooming():
-    st.subheader("미용 상세 및 수정")
-    
+    st.title("🐶 미용 정보 수정")
+    st.markdown("---")
     code = getCodeList("grooming")
     options = [(k, v) for k, v in code[1].items()]
 

@@ -4,7 +4,8 @@ from datetime import date
 from utils.grooming import *
 
 def register_grooming():
-    st.subheader("미용 정보 등록")
+    st.title("🐶 미용 정보 등록")
+    st.markdown("---")
     data = getCodeList("grooming")
     
     service_type = st.selectbox(
