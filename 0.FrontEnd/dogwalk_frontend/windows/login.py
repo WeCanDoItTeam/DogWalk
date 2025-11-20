@@ -34,10 +34,10 @@ def login_window():
         st.markdown('<div class="login-sub">강아지와의 산책을 시작하세요</div>', unsafe_allow_html=True)
 
         # 이메일 입력
-        user_id = st.text_input(label="", placeholder="사용자 아이디")
+        user_id = st.text_input(label="필수*",placeholder="사용자 아이디")
 
         # 비밀번호 입력
-        user_passwd =st.text_input(label="", placeholder="비밀번호", type="password")
+        user_passwd =st.text_input(label="필수*", placeholder="비밀번호", type="password")
         cen_col1, cen_col2 = st.columns([1, 1])
         placeholder = st.empty()
         with cen_col1:
