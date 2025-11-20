@@ -6,17 +6,18 @@ from datetime import date
 from utils.grooming import *
 
 def list_grooming():
-    st.subheader("미용내용")
+    st.title("🐶 미용 내용 리스트")
+    st.markdown("---")
     df = getList()
     gb = GridOptionsBuilder.from_dataframe(df)
     gb.configure_selection(selection_mode="single", use_checkbox=False)
     gb.configure_grid_options(domLayout="normal")
     gb.configure_column("미용코드", hide=True)
     gb.configure_column("아이디", hide=True)
-    # gb.configure_column("순번", width=100, minWidth=100, maxWidth=300)
-    # gb.configure_column("미용종류", width=100, minWidth=100, maxWidth=300)
-    # gb.configure_column("방문일", width=100, minWidth=100, maxWidth=300)
-    # gb.configure_column("등록일", width=100, minWidth=100, maxWidth=300)
+    gb.configure_column("순번", width=100, minWidth=100, maxWidth=300)
+    gb.configure_column("미용종류", width=100, minWidth=100, maxWidth=300)
+    gb.configure_column("방문일", width=100, minWidth=100, maxWidth=300)
+    gb.configure_column("등록일", width=100, minWidth=100, maxWidth=300)
     grid_options = gb.build()
     grid_options["localeText"] = {"noRowsToShow": "데이터가 없습니다."}
     grid_response = AgGrid(
