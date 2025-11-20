@@ -33,18 +33,16 @@ def list_grooming():
     if st.button("신규 등록", key="list_btn_create"):
         st.session_state.page = 'register_grooming'
         st.rerun()
-
+    if st.button("돌아가기", key="list_btn_return"):
+        st.session_state.page = 'menu'
+        st.rerun()
     # 선택된 행 처리
     selected = grid_response.get("selected_rows", [])
-
+    print(selected)
     if selected is not None :
         grooming_id = selected.iloc[0, 0]
         st.session_state.grooming_id = grooming_id
         st.session_state.page = 'read_grooming'
-        st.rerun()
-    
-    if st.button("뒤로가기"):
-        st.session_state.page = 'menu'
         st.rerun()
 if __name__ == "__main__":
     list_grooming()
