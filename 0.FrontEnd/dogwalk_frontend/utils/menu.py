@@ -159,14 +159,14 @@ def show_bottom_icons():
             <button class="nav-btn" onClick="window.top.stBridges.send('my-bridge', 'menu')">
                 <img src="https://img.icons8.com/?size=96&id=16015&format=png" width="32" height="32" alt="Dog">
             </button>
-            <button class="nav-btn" onClick="window.top.stBridges.send('my-bridge', 'menu')">
-                <img src="https://img.icons8.com/?size=96&id=gYAzXGGAG9WE&format=png" width="32" height="32" alt="Course">
+            <button class="nav-btn" onClick="window.top.stBridges.send('my-bridge', 'dogtrail')">
+                <img src="https://img.icons8.com/?size=96&id=gYAzXGGAG9WE&format=png" width="32" height="32" alt="dogtrail">
             </button>
             <button class="nav-btn" onClick="window.top.stBridges.send('my-bridge', 'map_poi')">
                 <img src="https://img.icons8.com/?size=96&id=107436&format=png" width="32" height="32" alt="Place">
             </button>
             <button class="nav-btn" onClick="window.top.stBridges.send('my-bridge', 'chatbot')">
-                <img src="https://img.icons8.com/?size=96&id=FBwHEMTPIsAn&format=png" width="32" height="32" alt="Place">
+                <img src="https://img.icons8.com/?size=96&id=FBwHEMTPIsAn&format=png" width="32" height="32" alt="chatbot">
             </button>
         </div>
         """
@@ -191,6 +191,7 @@ def change_page_button():
         st.session_state.last_bridge_value = incoming
 
         if incoming == "menu" \
+        or incoming == "dogtrail" \
         or incoming == "map_poi" \
         or incoming == "chatbot":
             if incoming is not st.session_state.page:
