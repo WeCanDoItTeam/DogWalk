@@ -111,10 +111,10 @@ def map_poi_window():
         with col2:
             radius = st.number_input(
                 "탐색 반경 (km)",
-                min_value=0.1,
-                max_value=10.0,
-                value=3.0,
-                step=1.0
+                min_value=1,
+                max_value=10,
+                value=3,
+                step=1
             )
         st.markdown("""
             <style>
