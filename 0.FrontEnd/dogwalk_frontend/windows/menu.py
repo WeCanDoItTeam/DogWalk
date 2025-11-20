@@ -203,6 +203,8 @@ def write_UI(petData):
 # ---------------------------
 def menu_window():
     st.title("🐶 강아지정보조회")
+    if st.button("산책로"):
+        st.session_state.page = 'dogtrail'
     petData = get_dogInfoList()
     # print(petData)
     write_UI(petData)

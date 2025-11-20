@@ -10,7 +10,6 @@ def get_vaccine_names():
         return []
     
     cursor = conn.cursor()
-    # 반환 예시: [(1, '1', '2024-01-15', 'vaccines', '01', '종합백신'), (1, '1', '2024-01-15', 'vaccines', '01', '종합백신')]
     try:
         cursor.execute("""SELECT code_id, code_nm FROM comm_code
                        WHERE code_cd='vaccines'
