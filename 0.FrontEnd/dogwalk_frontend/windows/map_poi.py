@@ -43,9 +43,9 @@ def map_poi_window():
         if st.sidebar.button("내 위치 불러오기", type="primary"):
             # with st.spinner("위치 정보를 가져오는 중..."):
             location = streamlit_geolocation()  # 여기서 브라우저 GPS 요청
-            print("가져온 위치 정보(location) 버튼 클릭 후:", location)
+            # print("가져온 위치 정보(location) 버튼 클릭 후:", location)
             if location and location.get("latitude") and location.get("longitude"):
-                print("가져온 위치 정보(location):", location)
+                # print("가져온 위치 정보(location):", location)
                 st.session_state.locations.append({
                     "user_lat": location["latitude"],
                     "user_lon": location["longitude"],
