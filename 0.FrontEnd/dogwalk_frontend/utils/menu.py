@@ -26,8 +26,7 @@ def get_dogInfoList():
                 (CASE WHEN a.is_neutered = '1' THEN '중성화' ELSE '중성화 안함' END) AS is_neutered,
                 cc.code_nm AS breed,a.all_months,
                 name, weight, img_path,
-                (case gender when 'Male' then '0'
-                else '1' end) gender,
+                gender,
                 (case gender when 'Male' then '수컷'
                 else '암컷' end) gender_nm
             FROM (
