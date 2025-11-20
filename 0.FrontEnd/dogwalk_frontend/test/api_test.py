@@ -67,7 +67,7 @@ user_input = "강아지가 먹으면 안 되는 음식이 뭔가요? 양파 먹�
 
 dog_info = DogInfoData(age=9,
                        breed="푸들",
-                       gender=0,
+                       gender="Male",
                        weight=6.11)
 result = api_feed_recommend(dog_info)
 st.write(f"result : {result}")
