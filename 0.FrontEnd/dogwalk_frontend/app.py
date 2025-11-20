@@ -7,7 +7,9 @@ from windows.update_dog import update_dog_window
 from windows.map_poi import map_poi_window
 from windows.chatbot import chatbot_window
 from utils.menu import change_page_button
-
+from windows.read_grooming import read_grooming
+from windows.register_grooming import register_grooming
+from windows.list_grooming import list_grooming
 # 페이지 구성을 넓게 사용 (1번만 명시)
 st.set_page_config(layout="wide")
 
@@ -26,6 +28,12 @@ def main():
         register_user_window()
     elif st.session_state.page == 'register_dog':
         register_dog_window()
+    elif st.session_state.page == 'list_grooming':
+        list_grooming() 
+    elif st.session_state.page == 'register_grooming':
+        register_grooming()
+    elif st.session_state.page == 'read_grooming':
+        read_grooming()
     elif st.session_state.page == 'menu':
         menu_window()
         change_page_button()

@@ -169,9 +169,16 @@ def write_UI(petData):
 # 메인 실행
 # ---------------------------
 def menu_window():
-    if st.button("정보변경"):
-        st.session_state.page = 'update_dog'
-        st.rerun()
+    col1,col2,col3,col4 = st.columns([0.2,0.2,1,1])
+    with col1:
+        if st.button("정보변경"):
+            st.session_state.page = 'update_dog'
+            st.rerun()
+    with col2:
+        if st.button("미용등록"):
+            st.session_state.page = 'list_grooming'
+            st.rerun()
+
     st.title("🐶 강아지정보조회")
     petData = get_dogInfoList()
     # print(petData)
