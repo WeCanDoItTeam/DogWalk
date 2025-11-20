@@ -64,10 +64,22 @@ def poi_recommend(walk_data:WalkRecommendationData, user_pos:UserPosData):
     categories = [GEO_WALK, GEO_CULTURE, GEO_EAT]
     filtered_values = []
 
-    for cat in categories:
-        nearby = r.georadius(cat, user_pos.user_lon, user_pos.user_lat, radius, unit="km")
-        if nearby:
-            filtered_values.extend([r.hgetall(v) for v in nearby if int(r.hgetall(v).get('lvl', 99)) <= max_level])
+    try:
+        r = get_redis()
+
+        for cat in categories:
+            nearby = r.georadius(cat, user_pos.user_lon, user_pos.user_lat, radius, unit="km")
+            if nearby:
+                filtered_values.extend([r.hgetall(v) for v in nearby if int(r.hgetall(v).get('lvl', 99)) <= max_level])
+
+    except redis.ConnectionError as e:
+        print("Redis 서버 연결 실패:", e)
+        # 필요 시 fallback 처리
+    except redis.TimeoutError as e:
+        print("Redis 명령 수행 중 타임아웃 발생:", e)
+        # 재시도 또는 fallback 처리
+    except Exception as e:
+        print("Redis 처리 중 기타 예외:", e)
 
     prompt_template = """
     당신은 반려견과 함께 산책 겸 나들이를 계획하는 사람입니다.

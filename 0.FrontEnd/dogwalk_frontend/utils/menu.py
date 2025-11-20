@@ -108,32 +108,7 @@ def set_image_path(uploaded_file: UploadedFile):
 # 하단 고정 아이콘
 # ---------------------------
 def show_bottom_icons():
-    if "last_bridge_value" not in st.session_state:
-        st.session_state.last_bridge_value = None
-    if "ignore_next_bridge" not in st.session_state:
-        st.session_state.ignore_next_bridge = True
-
-    # 브리지 이벤트 읽기
-    incoming = bridge("my-bridge", default=None)
-
-    # 1) ignore 플래그가 켜져있으면 → 이번 rerun에서는 bridge 값을 무시
-    if st.session_state.ignore_next_bridge:
-        incoming = None
-        st.session_state.ignore_next_bridge = False  # 다음부터는 다시 정상 수신
-
-    # 2) bridge에서 새 값이 들어온 경우
-    if incoming is not None and incoming != st.session_state.last_bridge_value:
-        st.session_state.ignore_next_bridge = True
-        st.session_state.last_bridge_value = incoming
- 
-        if incoming == "menu" \
-        or incoming == "map_poi" \
-        or incoming == "chatbot":
-            if incoming is not st.session_state.page:
-                st.session_state.page = incoming
-                st.rerun()
-
-    html("""
+    return"""
         <style>
             .bottom-nav {
                 position: fixed;
@@ -147,7 +122,7 @@ def show_bottom_icons():
                 backdrop-filter: blur(8px);
                 border-radius: 20px;
                 box-shadow: 0 4px 15px rgba(0,0,0,0.15);
-                z-index: 9999;
+                z-index: 2147483647
             }
 
             .nav-btn {
@@ -169,7 +144,6 @@ def show_bottom_icons():
                 transform: scale(0.9);
             }
 
-            /* 선택 상태 (Streamlit에서 JS로 처리 가능) */
             .nav-selected {
                 background: rgba(0, 0, 0, 0.15);
                 transform: scale(1.15);
@@ -190,4 +164,32 @@ def show_bottom_icons():
                 <img src="https://img.icons8.com/?size=96&id=FBwHEMTPIsAn&format=png" width="32" height="32" alt="Place">
             </button>
         </div>
-    """)
+        """
+
+def change_page_button():
+    if "last_bridge_value" not in st.session_state:
+        st.session_state.last_bridge_value = None
+    if "ignore_next_bridge" not in st.session_state:
+        st.session_state.ignore_next_bridge = True
+
+    # 브리지 이벤트 읽기
+    incoming = bridge("my-bridge", default=None)
+
+    # 1) ignore 플래그가 켜져있으면 → 이번 rerun에서는 bridge 값을 무시
+    if st.session_state.ignore_next_bridge:
+        incoming = None
+        st.session_state.ignore_next_bridge = False  # 다음부터는 다시 정상 수신
+
+    # 2) bridge에서 새 값이 들어온 경우
+    if incoming is not None and incoming != st.session_state.last_bridge_value:
+        st.session_state.ignore_next_bridge = True
+        st.session_state.last_bridge_value = incoming
+
+        if incoming == "menu" \
+        or incoming == "map_poi" \
+        or incoming == "chatbot":
+            if incoming is not st.session_state.page:
+                st.session_state.page = incoming
+                st.rerun()
+
+    html(show_bottom_icons(), key="bottom_nav") 
