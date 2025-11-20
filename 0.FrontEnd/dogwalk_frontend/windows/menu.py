@@ -52,6 +52,8 @@ def build_vaccine_table(vaccins: list) -> str:
 # AI 추천 간식 정보 테이블
 # ---------------------------
 def AI_recommend_snack(petInfo):
+    pass
+def test(petInfo):
     dataInfo = DogInfoData(
         age=int(petInfo.get("all_months")),
         breed= str(petInfo.get("breed")),
@@ -116,8 +118,10 @@ def write_UI(petData):
     petInfo = petData["petInfo"]
     vaccins = petData["vaccinations"]
     image_path = petInfo.get("img_path", "")
-    b64_img=""
-    if not image_path:
+
+    fileExists =  os.path.exists(image_path)
+       
+    if not image_path or not fileExists :
         image_path = "assets/dog_logo.png"
 
     print("이미지 경로:", image_path)
