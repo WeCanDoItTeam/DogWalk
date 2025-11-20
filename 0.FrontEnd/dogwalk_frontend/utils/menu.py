@@ -6,6 +6,7 @@ from streamlit.runtime.uploaded_file_manager import UploadedFile
 import os
 from datetime import datetime
 from st_bridge import bridge, html
+import base64
 
 def get_dogInfoList():
     """ 강아지의 모든정보 조회 """
@@ -198,3 +199,17 @@ def change_page_button():
                 st.rerun()
 
     html(show_bottom_icons(), key="bottom_nav") 
+
+def image_to_base64(path: str) -> str:
+    """
+    프로젝트 내부 경로의 이미지를 Base64 문자열로 변환해 반환한다.
+
+    :param path: 이미지 파일 경로 (예: "assets/bg.png")
+    :return: Base64 인코딩된 문자열
+    """
+    try:
+        with open(path, "rb") as image_file:
+            encoded = base64.b64encode(image_file.read()).decode()
+        return encoded
+    except Exception as e:
+        raise Exception(f"이미지 Base64 변환 중 오류 발생: {e}")
