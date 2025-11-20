@@ -21,7 +21,7 @@ def build_pet_info_table(petInfo: dict) -> str:
     ]
     html = "<h3>🐕 강아지 정보</h3><table>"
     for title, value in rows:
-        html += f"<tr><td>{title}</td><td>{value}</td></tr>"
+        html += f"<tr><td style='background-color: #007bff1f'>{title}</td><td>{value}</td></tr>"
     html += "</table>"
     return html
 
@@ -33,9 +33,9 @@ def build_vaccine_table(vaccins: list) -> str:
         <h3>💉 백신 정보</h3>
         <table>
             <tr>
-                <th>순번</th>
-                <th>백신명</th>
-                <th>접종일</th>
+                <th style="background-color: #007bff1f">순번</th>
+                <th style="background-color: #007bff1f">백신명</th>
+                <th style="background-color: #007bff1f">접종일</th>
             </tr>
     """
     for v in vaccins:
@@ -52,13 +52,11 @@ def build_vaccine_table(vaccins: list) -> str:
 # AI 추천 간식 정보 테이블
 # ---------------------------
 def AI_recommend_snack(petInfo):
-    pass
-def test(petInfo):
     dataInfo = DogInfoData(
         age=int(petInfo.get("all_months")),
         breed= str(petInfo.get("breed")),
         gender= str(petInfo.get("gender")),
-        weight= int(petInfo.get("weight")))
+        weight= float(petInfo.get("weight")))
     
     feeds, snacks = feed_recommend(dataInfo)
 
@@ -72,8 +70,8 @@ def test(petInfo):
     <table border="1" cellspacing="0" cellpadding="5">
         <thead>
             <tr>
-                <th>추천사료</th>
-                <th>추천간식</th>
+                <th style="background-color: #007bff1f">추천사료</th>
+                <th style="background-color: #007bff1f">추천간식</th>
             </tr>
         </thead>
         <tbody>
@@ -83,13 +81,13 @@ def test(petInfo):
     for feed_item, snack_item in zip(arFeed, arSnack):
         html += f"""
             <tr>
-                <td>
+                <td type="vertical-align: top;">
                     <strong>{feed_item.title}</strong><br>
-                    {feed_item.description}
+                    <div style="text-align:left">{feed_item.description}</div>
                 </td>
-                <td>
+                <td type="vertical-align: top;">
                     <strong>{snack_item.title}</strong><br>
-                    {snack_item.description}
+                    <div style="text-align:left">{snack_item.description}</div>
                 </td>
             </tr>
         """
@@ -119,13 +117,10 @@ def write_UI(petData):
     vaccins = petData["vaccinations"]
     image_path = petInfo.get("img_path", "")
 
-    fileExists =  os.path.exists(image_path)
-       
-    if not image_path or not fileExists :
+    if not image_path or not os.path.exists(image_path):
         image_path = "assets/dog_logo.png"
-
-    print("이미지 경로:", image_path)
-    # 파일 업로더 (숨김)
+    
+        # 파일 업로더 (숨김)
     uploaded_file = st.file_uploader("이미지 업로드", type=["jpg","jpeg","png"], key="fileUploader", label_visibility="hidden")
     if uploaded_file:
         image_path = set_image_path(uploaded_file)
@@ -169,7 +164,7 @@ def write_UI(petData):
                 height: 150px;
                 object-fit: cover;
                 border-radius: 50%;
-                border: 2px solid #444;
+                border: 2px solid #08376970;
                 display: block;
                 margin: 0 auto;
                 cursor: pointer;
@@ -184,7 +179,6 @@ def write_UI(petData):
                 height: 60px;
                 width: 100px;
             }}
-
         </style>
     </head>
     <body>
