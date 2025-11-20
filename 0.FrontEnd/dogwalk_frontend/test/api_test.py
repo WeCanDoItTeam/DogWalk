@@ -65,12 +65,12 @@ user_input = "강아지가 먹으면 안 되는 음식이 뭔가요? 양파 먹�
 #      "강아지는 양파를 섭취해선 안 됩니다. ...(생략)"
 # }
 
-dog_info = DogInfoData(age=1,
+dog_info = DogInfoData(age=9,
                        breed="푸들",
                        gender=0,
-                       weight=6.1)
-# result = api_feed_recommend(dog_info)
-# st.write(f"result : {result}")
+                       weight=6.11)
+result = api_feed_recommend(dog_info)
+st.write(f"result : {result}")
 
 # result : 반환형 (FeedRecommendationData)
 # class FeedData(BaseModel):
@@ -80,6 +80,6 @@ dog_info = DogInfoData(age=1,
 #     link: str = Field(description="출처 링크")
 #     image: str = Field(description="썸네일 이미지")
 
-# class ㅊ(BaseModel):
+# class (BaseModel):
 #     feeds: List[FeedData] = Field(description="사료 추천 리스트")   
 #     snacks: List[FeedData] = Field(description="간식 추천 리스트")

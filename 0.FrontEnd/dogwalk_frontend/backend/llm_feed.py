@@ -72,12 +72,28 @@ def feed_recommend(dog_info: DogInfoData):
     - 가격대 비교
     - 평점 및 키워드 확인
 
-    출력 형식:
+    검색 도구(naver_search)를 사용하여:
+    1. 첫 번째 ToolMessage: 반드시 feeds(사료) 관련 검색 결과만 JSON 형식으로 출력
+    2. 두 번째 ToolMessage: 반드시 snacks(간식) 관련 검색 결과만 JSON 형식으로 출력
+
+    ToolMessage 출력 형식:
+    - ToolMessage 2개로 고정
+    - feeds_message 예시:
+    [
+        {{"title": "강아지 사료 1", "link": "...", "price": 10000, "image": "..."}},
+        ...
+    ]
+    - snacks_message 예시:
+    [
+        {{"title": "강아지 간식 1", "link": "...", "price": 5000, "image": "..."}},
+        ...
+    ]
+
+    AIMessage 출력 형식:
     - feeds와 snacks 각각 3개씩
     - 각 항목에 아래 정보를 포함 (description만 출력)
     - description: 제품 특징, 영양 성분, 어떤 강아지에게 적합한지 전문적으로 설명
-
-    예시:
+    AIMessage 예시: *반드시 JSON 형식으로 출력*
     {{
         "feeds": [
             {{
@@ -111,6 +127,8 @@ def feed_recommend(dog_info: DogInfoData):
     tool_messages = [msg for msg in messages if isinstance(msg, ToolMessage)]
     ai_messages = [msg for msg in messages if isinstance(msg, AIMessage)]
 
+    print("::::: tool_messages[0].content : ",tool_messages[0].content)
+    
     feeds_message = json.loads(tool_messages[0].content)
     snacks_message = json.loads(tool_messages[1].content)
     description_message = json.loads(ai_messages[1].content)
