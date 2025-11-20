@@ -29,6 +29,7 @@ def map_poi_window():
     user_lat, user_lon = 0.0, 0.0
 
     location_loaded = False
+    # side_bar = False
     location= {}
     location2 = {}
     # === 1. 위치 정보 초기화 ===
@@ -40,7 +41,7 @@ def map_poi_window():
     # === 2. Geolocation 컴포넌트 호출 ===
     st.sidebar.markdown("### 📍 위치 정보")
     if not location_loaded:
-        if st.sidebar.button("내 위치 불러오기", type="primary"):
+        if st.button("내 위치 불러오기", type="primary"):
             # with st.spinner("위치 정보를 가져오는 중..."):
             location = streamlit_geolocation()  # 여기서 브라우저 GPS 요청
             # print("가져온 위치 정보(location) 버튼 클릭 후:", location)
@@ -56,7 +57,7 @@ def map_poi_window():
                 st.rerun()
             else:
                 st.sidebar.error("위치를 가져오지 못했습니다. 위치 권한을 확인해주세요.")
-        st.info("좌측 사이드바에서 **내 위치 불러오기** 버튼을 눌러주세요.")
+        st.info("**내 위치 불러오기** 버튼을 눌러주세요.")
         st.stop()        # ← 여기서 멈춤 → 아래 코드는 절대 실행되지 않음
     if st.session_state.locations:
         location2 = st.session_state.locations[-1]
@@ -69,8 +70,11 @@ def map_poi_window():
     if location2:
         user_lat = location2["user_lat"]
         user_lon = location2["user_lon"]
-        st.sidebar.markdown("### 현재 위치")
+        # st.sidebar.markdown("### 현재 위치")
         st.sidebar.success(f"{user_lat:.6f}\n{user_lon:.6f}")
+        # st.button
+    # if not side_bar:
+    #     st.info(">> 버튼을 눌러 메뉴에서 검색해주세요.")
 
     # 1) 현재 위치 확보 전
     if not (location2):
