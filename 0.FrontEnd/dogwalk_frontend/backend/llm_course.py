@@ -61,7 +61,7 @@ def poi_recommend(walk_data:WalkRecommendationData, user_pos:UserPosData):
     speed_kmh = 4 # 속도 (성인 기준 평균 속도 4km/h)
     radius = min(2,speed_kmh * (walk_data.duration_min / 60)) # 최대 이동 거리 계산 (최대 반경 2km 제한)
     
-    categories = [GEO_WALK, GEO_CULTURE, GEO_EAT]
+    categories = [GEO_WALK]
     filtered_values = []
 
     try:
