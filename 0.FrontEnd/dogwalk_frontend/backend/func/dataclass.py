@@ -8,7 +8,7 @@ from typing import Optional, List
 class DogInfoData(BaseModel):
     age: int = Field(gt=0, description="나이 (개월 수)")
     breed: str  = Field(min_length=1, max_length=20, description="견종명 (예: 말티즈, 푸들 등)")
-    gender: str = Field(description="성별")
+    gender: int = Field(description="성별")
     weight: float = Field(gt=0, description="몸무게(kg), 0<만 가능")
     
 # 사용자 위치 정보
