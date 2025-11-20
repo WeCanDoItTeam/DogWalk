@@ -28,47 +28,52 @@ def map_poi_window():
     radius = st.sidebar.number_input("탐색 반경 (km)", min_value=0.1, max_value=10.0, value=1.0, step=0.1)
     user_lat, user_lon = 0.0, 0.0
 
-    location= []
+    location_loaded = False
+    location= {}
+    location2 = {}
     # === 1. 위치 정보 초기화 ===
     if "locations" not in st.session_state:
         st.session_state.locations = []
-    if "location_loaded" not in st.session_state:
-        st.session_state.location_loaded = False
+    else:
+        location_loaded = True if st.session_state.locations else False
 
     # === 2. Geolocation 컴포넌트 호출 ===
     st.sidebar.markdown("### 📍 위치 정보")
-    if not st.session_state.location_loaded:
-        if st.sidebar.button("내 위치 불러오기", type="primary", use_container_width=True):
-            with st.spinner("위치 정보를 가져오는 중..."):
-                location = streamlit_geolocation()  # 여기서 브라우저 GPS 요청
-                if location and location.get("latitude") and location.get("longitude"):
-                    print("가져온 위치 정보(location):", location)
-                    st.session_state.locations.append({
-                        "user_lat": location["latitude"],
-                        "user_lon": location["longitude"],
-                        "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-                    })
-                    st.session_state.location_loaded = True
-                    # print("가져온 위치(st.session_state.locations):", st.session_state.locations)
-                    st.rerun()
-                else:
-                    st.sidebar.error("위치를 가져오지 못했습니다. 위치 권한을 확인해주세요.")
+    if not location_loaded:
+        if st.sidebar.button("내 위치 불러오기", type="primary"):
+            # with st.spinner("위치 정보를 가져오는 중..."):
+            location = streamlit_geolocation()  # 여기서 브라우저 GPS 요청
+            print("가져온 위치 정보(location) 버튼 클릭 후:", location)
+            if location and location.get("latitude") and location.get("longitude"):
+                print("가져온 위치 정보(location):", location)
+                st.session_state.locations.append({
+                    "user_lat": location["latitude"],
+                    "user_lon": location["longitude"],
+                    "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                })
+                location_loaded = True
+                # print("가져온 위치(st.session_state.locations):", st.session_state.locations)
+                st.rerun()
+            else:
+                st.sidebar.error("위치를 가져오지 못했습니다. 위치 권한을 확인해주세요.")
         st.info("좌측 사이드바에서 **내 위치 불러오기** 버튼을 눌러주세요.")
-        # st.stop()        # ← 여기서 멈춤 → 아래 코드는 절대 실행되지 않음
-        location = st.session_state.locations[-1] if st.session_state.locations else []
-        # 현재 위치 표시
-        # location = st.session_state.locations
-        print("세션 위치(location):", location)
-        # print("location[user_lat]:", location["user_lat"])
-        # print("location[user_lon]:", location["user_lon"])
-        if location:
-            user_lat = location["user_lat"]
-            user_lon = location["user_lon"]
-            st.sidebar.markdown("### 현재 위치")
-            st.sidebar.success(f"{user_lat:.6f}\n{user_lon:.6f}")
+        st.stop()        # ← 여기서 멈춤 → 아래 코드는 절대 실행되지 않음
+    if st.session_state.locations:
+        location2 = st.session_state.locations[-1]
+
+    # 현재 위치 표시
+    # location = st.session_state.locations
+    print("세션 위치(location):", location2)
+    # print("location[user_lat]:", location["user_lat"])
+    # print("location[user_lon]:", location["user_lon"])
+    if location2:
+        user_lat = location2["user_lat"]
+        user_lon = location2["user_lon"]
+        st.sidebar.markdown("### 현재 위치")
+        st.sidebar.success(f"{user_lat:.6f}\n{user_lon:.6f}")
 
     # 1) 현재 위치 확보 전
-    if not st.session_state.location_loaded:
+    if not (location2):
         st.sidebar.info("현재 위치가 확인되면 검색 기능이 활성화됩니다.")
     else:
         # 2) 현재 위치 확보 후
