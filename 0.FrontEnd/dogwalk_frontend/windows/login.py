@@ -45,23 +45,27 @@ def login_window():
     if 'dog_id' not in st.session_state: # Maria DB 접근을 위한 dog_id도 세션에 저장
         st.session_state.dog_id = None
 
-    user_id = st.text_input(label="", placeholder="사용자 아이디")
-    user_passwd = st.text_input(label="", placeholder="비밀번호", type="password")
+    # 🔥 Form을 사용하여 Enter로 로그인 가능하도록 변경
+    with st.form("login_form", clear_on_submit=False):
+        user_id = st.text_input("아이디 입력", placeholder="사용자 아이디", label_visibility="hidden")
+        user_passwd = st.text_input("비밀번호 입력", placeholder="비밀번호", type="password", label_visibility="hidden")
 
+        submitted = st.form_submit_button("다음")  # 엔터키 입력도 이 버튼으로 연결됨
+    
     # 차후 클릭할 수 있게 기능 추가 예정
     st.write("<b>비밀번호를 잊으셨나요?</b>", unsafe_allow_html=True)
 
-    if st.button("다음"):
-        if not user_id or not user_passwd: # ID나 비밀번호가 비어있는 경우
+    if submitted:  # Enter 또는 '다음' 버튼 누름
+        if not user_id or not user_passwd:
             st.error("아이디와 비밀번호를 모두 입력해주세요.")
-        if verify_user_credentials(user_id, user_passwd):
+        elif verify_user_credentials(user_id, user_passwd):
             st.session_state.user_id = user_id
             st.session_state.dog_id = call_dog_id(user_id)
             st.session_state.logged_in = True
             st.session_state.page = "dogtrail"
             st.rerun()
         else:
-            st.error("아이디 또는 비밀번호가 잘못되었습니다.")  
+            st.error("아이디 또는 비밀번호가 잘못되었습니다.")
     
     # "계정을 만드세요!" 버튼 클릭시 register_user 화면으로
     col1, col2 = st.columns(2)

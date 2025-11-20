@@ -4,37 +4,6 @@ import base64
 import os
 import streamlit.components.v1 as components
 from utils.menu import get_dogInfoList, set_image_path
-# ---------------------------
-# 하단 고정 아이콘
-# ---------------------------
-def show_bottom_icons():
-    st.markdown("""
-        <style>
-        .bottom-icons {
-            position: fixed;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            gap: 30px;
-            justify-content: center;
-            align-items: center;
-            z-index: 9999;
-        }
-        .bottom-icons a {
-            text-decoration: none;
-            color: #666;
-            font-size: 28px;
-            transition: color 0.2s;
-        }
-        .bottom-icons a:hover { color: #4CAF50; }
-        </style>
-        <div class="bottom-icons">
-            <a href="https://github.com" target="_blank">🐙</a>
-            <a href="https://twitter.com" target="_blank">🐦</a>
-            <a href="https://streamlit.io" target="_blank">💡</a>
-        </div>
-    """, unsafe_allow_html=True)
 
 # ---------------------------
 # 강아지 정보 테이블
@@ -194,14 +163,15 @@ def write_UI(petData):
     </body>
     </html>
     """
-
     components.html(html, height=1200, scrolling=True)
-    show_bottom_icons()
 
 # ---------------------------
 # 메인 실행
 # ---------------------------
 def menu_window():
+    if st.button("정보변경"):
+        st.session_state.page = 'update_dog'
+        st.rerun()
     st.title("🐶 강아지정보조회")
     if st.button("산책로"):
         st.session_state.page = 'dogtrail'

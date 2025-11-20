@@ -33,6 +33,7 @@ env/
 1.BackEnd/dogwalk_backend/.vscode/
 
 # Secrets 파일 제외
+0.FrontEnd\dogwalk_frontend\.streamlit\secrets.toml
 .streamlit/secrets.toml
 secrets.toml
 
