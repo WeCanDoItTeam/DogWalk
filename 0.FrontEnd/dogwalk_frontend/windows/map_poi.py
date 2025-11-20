@@ -4,6 +4,7 @@ from folium.plugins import MarkerCluster
 from streamlit_folium import st_folium  # 상단으로 이동: streamlit-folium 설치 필수 (pip install streamlit-folium)
 from streamlit_geolocation import streamlit_geolocation
 from datetime import datetime
+from folium import CustomIcon
 
 import sys
 import os
@@ -27,6 +28,14 @@ def map_poi_window():
     category = st.sidebar.selectbox("카테고리", ["walk", "culture", "eat", "hospital", "trip", "service", "shop"])  # dataclass.py에 맞춤
     radius = st.sidebar.number_input("탐색 반경 (km)", min_value=0.1, max_value=10.0, value=3.0, step=1.0)
     user_lat, user_lon = 0.0, 0.0
+
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+    ICON_PATH = os.path.join(BASE_DIR, "..", "assets", "icons8-marker.apng")
+
+    custom_icon = CustomIcon(
+        icon_image=ICON_PATH,
+        icon_size=(32, 32)
+    )
 
     location_loaded = False
     # side_bar = False
@@ -125,14 +134,12 @@ def map_poi_window():
                         icon=folium.Icon(color=icon_color, icon='info-sign')
                     ).add_to(marker_cluster)
                 
-                # 사용자 위치 마커 (빨간 원)
-                folium.CircleMarker(
+                # 사용자 위치 마커 (강아지)
+                folium.Marker(
                     location=[user_lat, user_lon],
                     radius=10,
-                    popup="사용자 위치",
-                    color='red',
-                    fill=True,
-                    fillColor='red'
+                    tooltip="사용자 위치",
+                    icon=custom_icon
                 ).add_to(m)
         else:
             m = folium.Map(location=[37.5642135, 127.0016985], zoom_start=15)
@@ -184,14 +191,12 @@ def map_poi_window():
                         icon=folium.Icon(color=icon_color, icon='info-sign')
                     ).add_to(marker_cluster)
                 
-                # 사용자 위치 마커 (빨간 원)
-                folium.CircleMarker(
+                # 사용자 위치 마커 (강아지)
+                folium.Marker(
                     location=[user_lat, user_lon],
                     radius=10,
-                    popup="사용자 위치",
-                    color='red',
-                    fill=True,
-                    fillColor='red'
+                    tooltip="사용자 위치",
+                    icon=custom_icon
                 ).add_to(m)
                 
                 # 지도 표시: 빈 컨테이너로 동적 업데이트 (재렌더링 안정화)
