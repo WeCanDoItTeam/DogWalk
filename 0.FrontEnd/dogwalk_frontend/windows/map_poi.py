@@ -89,7 +89,7 @@ def map_poi_window():
         if (user_lat and user_lon):
             m = folium.Map(location=[user_lat, user_lon], zoom_start=15)
             marker_cluster = MarkerCluster().add_to(m)
-            
+
             user_pos = UserPosData(user_lat=user_lat, user_lon=user_lon)
             request_data = POIPlaceViewRequest(category=category, radius=radius, user_pos=user_pos)
             
@@ -137,6 +137,7 @@ def map_poi_window():
         else:
             m = folium.Map(location=[37.5642135, 127.0016985], zoom_start=15)
         map_container = st.empty()  # 컨테이너로 감싸서 안정화
+        map_container.empty()
         with map_container.container():
             st_folium(m, width=700, height=500, returned_objects=[])
                 
