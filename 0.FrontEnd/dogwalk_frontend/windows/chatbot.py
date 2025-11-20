@@ -3,6 +3,7 @@ from backend.main import api_chatbot
 import threading
 import time
 from streamlit import _bottom 
+from utils.menu import show_bottom_icons
 
 def chatbot_window() :
     st.set_page_config(page_title="반려견 ChatBot", layout="wide")
@@ -68,6 +69,12 @@ def chatbot_window() :
                     <span style="margin-left:8px;">🧑‍💻</span>
                 </div>
             </div>
+            <script>
+                const chatBox = document.getElementById("chat-box");
+                if (chatBox) {{
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                }}
+            </script>
         """, unsafe_allow_html=True)
 
         # 세션 상태에 우선 저장
@@ -88,11 +95,12 @@ def chatbot_window() :
             dots = "." * (int(time.time() * 2) % 3 + 1)
             placeholder.markdown(f"""
                 <div style="display:flex; justify-content:flex-start; margin:5px 0;">
-                    <div style="background-color:#F1F0F0; padding:15px 10px 10px 35px; border-radius:10px; max-width:70%; position:relative; font-style:italic; color:#999;">
+                    <div style="background-color:#F1F0F0; padding:15px 10px 10px 35px; border-radius:10px; max-width:70%; position:relative; font-style:italic; color:#999; z-index: 1;">
                         <span style="position:absolute; top:5px; left:5px;">🐶</span>
                         <span>⏳ 답변 생성 중{dots}</span>
                     </div>
                 </div>
+                {show_bottom_icons()}
             """, unsafe_allow_html=True)
             time.sleep(0.3)
 
@@ -112,5 +120,5 @@ def chatbot_window() :
         st.session_state["chat_history"][-1] = (prompt_text, response["answer"])
 
     with _bottom:
-        st.markdown("<div style='margin: 70px;'></div>", unsafe_allow_html=True)
+        st.markdown("<div style='margin: 60px;'></div>", unsafe_allow_html=True)
 
