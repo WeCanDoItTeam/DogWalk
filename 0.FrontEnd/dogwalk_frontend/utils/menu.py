@@ -4,9 +4,9 @@ from dbmanager import get_connection
 from mysql.connector import ClientFlag
 from streamlit.runtime.uploaded_file_manager import UploadedFile
 import os
-import base64
 from datetime import datetime
 from st_bridge import bridge, html
+import base64
 
 def get_dogInfoList():
     """ 강아지의 모든정보 조회 """
@@ -27,8 +27,7 @@ def get_dogInfoList():
                 (CASE WHEN a.is_neutered = '1' THEN '중성화' ELSE '중성화 안함' END) AS is_neutered,
                 cc.code_nm AS breed,a.all_months,
                 name, weight, img_path,
-                (case gender when 'Male' then '0'
-                else '1' end) gender,
+                gender,
                 (case gender when 'Male' then '수컷'
                 else '암컷' end) gender_nm
             FROM (
@@ -160,14 +159,14 @@ def show_bottom_icons():
             <button class="nav-btn" onClick="window.top.stBridges.send('my-bridge', 'menu')">
                 <img src="https://img.icons8.com/?size=96&id=16015&format=png" width="32" height="32" alt="Dog">
             </button>
-            <button class="nav-btn" onClick="window.top.stBridges.send('my-bridge', 'menu')">
-                <img src="https://img.icons8.com/?size=96&id=gYAzXGGAG9WE&format=png" width="32" height="32" alt="Course">
+            <button class="nav-btn" onClick="window.top.stBridges.send('my-bridge', 'dogtrail')">
+                <img src="https://img.icons8.com/?size=96&id=gYAzXGGAG9WE&format=png" width="32" height="32" alt="dogtrail">
             </button>
             <button class="nav-btn" onClick="window.top.stBridges.send('my-bridge', 'map_poi')">
                 <img src="https://img.icons8.com/?size=96&id=107436&format=png" width="32" height="32" alt="Place">
             </button>
             <button class="nav-btn" onClick="window.top.stBridges.send('my-bridge', 'chatbot')">
-                <img src="https://img.icons8.com/?size=96&id=FBwHEMTPIsAn&format=png" width="32" height="32" alt="Place">
+                <img src="https://img.icons8.com/?size=96&id=FBwHEMTPIsAn&format=png" width="32" height="32" alt="chatbot">
             </button>
         </div>
         """
@@ -192,6 +191,7 @@ def change_page_button():
         st.session_state.last_bridge_value = incoming
 
         if incoming == "menu" \
+        or incoming == "dogtrail" \
         or incoming == "map_poi" \
         or incoming == "chatbot":
             if incoming is not st.session_state.page:
@@ -199,8 +199,6 @@ def change_page_button():
                 st.rerun()
 
     html(show_bottom_icons(), key="bottom_nav") 
-
-    
 
 def image_to_base64(path: str) -> str:
     """
@@ -215,4 +213,3 @@ def image_to_base64(path: str) -> str:
         return encoded
     except Exception as e:
         raise Exception(f"이미지 Base64 변환 중 오류 발생: {e}")
-
