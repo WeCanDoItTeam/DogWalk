@@ -25,12 +25,17 @@ def get_dogInfoList():
                 (CASE a.years WHEN 0 THEN CONCAT(a.months,'개월')
                             ELSE CONCAT(a.years,'년 ', a.months,'개월') END) AS age,
                 (CASE WHEN a.is_neutered = '1' THEN '중성화' ELSE '중성화 안함' END) AS is_neutered,
-                cc.code_nm AS breed,
-                name, gender, weight, img_path
+                cc.code_nm AS breed,a.all_months,
+                name, weight, img_path,
+                (case gender when 'Male' then '0'
+                else '1' end) gender,
+                (case gender when 'Male' then '수컷'
+                else '암컷' end) gender_nm
             FROM (
                 SELECT 
                     TIMESTAMPDIFF(YEAR, birthdate, CURDATE()) AS years,
                     TIMESTAMPDIFF(MONTH, birthdate, CURDATE()) % 12 AS months,
+                    TIMESTAMPDIFF(MONTH, birthdate, CURDATE()) AS all_months,
                     d.*
                 FROM dogs d
             ) a
@@ -144,7 +149,7 @@ def show_bottom_icons():
             .nav-btn:active {
                 transform: scale(0.9);
             }
- 
+
             .nav-selected {
                 background: rgba(0, 0, 0, 0.15);
                 transform: scale(1.15);
@@ -155,14 +160,14 @@ def show_bottom_icons():
             <button class="nav-btn" onClick="window.top.stBridges.send('my-bridge', 'menu')">
                 <img src="https://img.icons8.com/?size=96&id=16015&format=png" width="32" height="32" alt="Dog">
             </button>
-            <button class="nav-btn" onClick="window.top.stBridges.send('my-bridge', 'dogtrail')">
-                <img src="https://img.icons8.com/?size=96&id=gYAzXGGAG9WE&format=png" width="32" height="32" alt="DogTrail">
+            <button class="nav-btn" onClick="window.top.stBridges.send('my-bridge', 'menu')">
+                <img src="https://img.icons8.com/?size=96&id=gYAzXGGAG9WE&format=png" width="32" height="32" alt="Course">
             </button>
             <button class="nav-btn" onClick="window.top.stBridges.send('my-bridge', 'map_poi')">
                 <img src="https://img.icons8.com/?size=96&id=107436&format=png" width="32" height="32" alt="Place">
             </button>
             <button class="nav-btn" onClick="window.top.stBridges.send('my-bridge', 'chatbot')">
-                <img src="https://img.icons8.com/?size=96&id=FBwHEMTPIsAn&format=png" width="32" height="32" alt="Chat">
+                <img src="https://img.icons8.com/?size=96&id=FBwHEMTPIsAn&format=png" width="32" height="32" alt="Place">
             </button>
         </div>
         """
@@ -175,7 +180,7 @@ def change_page_button():
 
     # 브리지 이벤트 읽기
     incoming = bridge("my-bridge", default=None)
-    print("incoming:",incoming)
+
     # 1) ignore 플래그가 켜져있으면 → 이번 rerun에서는 bridge 값을 무시
     if st.session_state.ignore_next_bridge:
         incoming = None
@@ -188,8 +193,7 @@ def change_page_button():
 
         if incoming == "menu" \
         or incoming == "map_poi" \
-        or incoming == "chatbot" \
-        or incoming == "dogtrail":
+        or incoming == "chatbot":
             if incoming is not st.session_state.page:
                 st.session_state.page = incoming
                 st.rerun()
