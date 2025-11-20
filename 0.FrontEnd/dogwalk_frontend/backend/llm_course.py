@@ -23,7 +23,7 @@ def walk_recommend(dog_info: DogInfoData):
     다음 강아지 정보를 참고하여 권장 산책 시간과 강도를 추천해주세요.
     - 강아지 종류: {breed}
     - 나이: {age}개월
-    - 성별: {gender} (0=수컷, 1=암컷)
+    - 성별: {gender} (Male , Female)
     - 몸무게: {weight}kg 
     
     intensity 기준:
