@@ -127,8 +127,6 @@ def feed_recommend(dog_info: DogInfoData):
     tool_messages = [msg for msg in messages if isinstance(msg, ToolMessage)]
     ai_messages = [msg for msg in messages if isinstance(msg, AIMessage)]
 
-    print("::::: tool_messages[0].content : ",tool_messages[0].content)
-    
     feeds_message = json.loads(tool_messages[0].content)
     snacks_message = json.loads(tool_messages[1].content)
     description_message = json.loads(ai_messages[1].content)
