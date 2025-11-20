@@ -13,9 +13,12 @@ def chatbot_window() :
                 top: 0;
                 z-index: 1000;
                 width: 100vw; 
-                background-color: white;  /* 배경색 지정 안 하면 투명 */
-                padding: 40px 0 10px 0;  /* 상단 40px, 하단 10px */
-                border-bottom: 1px solid #ddd; /* optional */
+                background-color: white;
+                padding: 40px 0 10px 0; 
+                border-bottom: 1px solid #ddd; /* 경계선 */
+            }
+            .content-area {
+                padding-top: 80px;
             }
         </style>
     """, unsafe_allow_html=True)
@@ -27,6 +30,8 @@ def chatbot_window() :
         <p>반려견에 대해 궁금한 것을 알려주는 손 안의 수의사!</p>
     </div>
     """, unsafe_allow_html=True)
+
+    st.markdown('<div class="content-area">', unsafe_allow_html=True)
 
     if "chat_history" not in st.session_state:
         st.session_state["chat_history"] = []

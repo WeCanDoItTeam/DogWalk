@@ -8,7 +8,6 @@ from datetime import datetime
 from st_bridge import bridge, html
 
 def get_dogInfoList():
-    print(":::::::::::::::::::::::::")
     """ 강아지의 모든정보 조회 """
     conn = get_connection()
     if not conn: 
@@ -126,7 +125,6 @@ def show_bottom_icons():
     if incoming is not None and incoming != st.session_state.last_bridge_value:
         st.session_state.ignore_next_bridge = True
         st.session_state.last_bridge_value = incoming
-        print(f"JS에서 새 이벤트 도착 → {incoming}")
  
         if incoming == "menu" \
         or incoming == "map_poi" \
