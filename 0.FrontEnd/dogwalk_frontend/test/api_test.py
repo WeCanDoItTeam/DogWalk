@@ -9,7 +9,7 @@ st.title("API 호출 예제")
 # 산책 경로 추천 LLM API
 dog_info = DogInfoData(age=1,
                        breed="푸들",
-                       gender=0,
+                       gender="Male",
                        weight=6.1)
 user_pos = UserPosData(user_lat=37.3672, user_lon=127.1085)
 data = CourseRcommendRequest(dog_info=dog_info, user_pos=user_pos)
