@@ -42,5 +42,9 @@ def list_grooming():
         st.session_state.grooming_id = grooming_id
         st.session_state.page = 'read_grooming'
         st.rerun()
+    
+    if st.button("뒤로가기"):
+        st.session_state.page = 'menu'
+        st.rerun()
 if __name__ == "__main__":
     list_grooming()
