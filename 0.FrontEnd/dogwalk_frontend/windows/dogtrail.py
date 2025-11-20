@@ -2,6 +2,7 @@ import streamlit as st
 from streamlit_geolocation import streamlit_geolocation
 from streamlit_folium import st_folium
 import folium
+from folium.plugins import MarkerCluster
 import osmnx as ox
 import networkx as nx
 from datetime import datetime, date
@@ -11,10 +12,9 @@ from backend.func.cons import *
 from backend.func.redis_connect import *
 from dbmanager import get_connection
 
-# [최적화] 그래프 반경을 2000m -> 1500m로 줄여 다운로드 속도 향상
 @st.cache_resource(ttl=3600)
 def get_walk_graph(lat, lon, dist=1500):
-    # network_type='walk'로 도보 경로만 가져옴
+    # network_type='walk': 도보 경로만
     return ox.graph_from_point((lat, lon), dist=dist, network_type='walk')
 
 def get_dog_info():
@@ -46,20 +46,34 @@ def get_dog_info():
         conn.close()
 
 def dogtrail_window():
-    st.title("반려견 산책로 추천 🐕")   
+    st.title("반려견 산책로 추천")   
     
     # 세션 초기화
     if 'locations' not in st.session_state: st.session_state.locations = [] # 리스트 안 딕셔너리 형태
     if 'selected_poi_idx' not in st.session_state: st.session_state.selected_poi_idx = None # int
     if 'last_gps_data' not in st.session_state: st.session_state.last_gps_data = None # 튜플 (lat, lon)
-        
+    
+    # API 결과 캐싱용 세션 상태
+    if 'cached_poi_result' not in st.session_state:
+        st.session_state.cached_poi_result = None
+    if 'cached_gps_for_api' not in st.session_state:
+        st.session_state.cached_gps_for_api = None   
+         
     # 1. GPS 데이터 수신
-    st.info("📍 정확한 추천을 위해 위치 권한을 허용해주세요.")
+    st.info("아래 버튼을 눌러 위치 권한을 허용해주세요.")
     gps_data = streamlit_geolocation()
+    
+    # 서울 시청을 중심으로 기본 지도만 먼저 보여주기
+    if not (gps_data and gps_data.get("latitude")):
+        default_m = folium.Map(location=[37.5665, 126.9780], zoom_start=16)
+        st_folium(default_m, width=700, height=500, returned_objects=[])
+        return
 
     if gps_data and gps_data.get("latitude"):
         user_lat = gps_data["latitude"]
         user_lon = gps_data["longitude"]
+        default_m = folium.Map(location=[user_lat, user_lon], zoom_start=16)
+        st_folium(default_m, width=700, height=500, returned_objects=[])
         
         # GPS 로그 저장 로직 (geolocation 버튼 누를 때마다 기록)
         current_gps = (user_lat, user_lon)
@@ -77,8 +91,13 @@ def dogtrail_window():
             dog_info = DogInfoData(age=dog_details[0], breed=dog_details[1], gender=dog_details[2], weight=dog_details[3])
             user_pos = UserPosData(user_lat=user_lat, user_lon=user_lon)
             
-            # [속도 개선] 중복 API 호출 제거 (한 번만 호출)
-            result = api_course_recommend(CourseRcommendRequest(dog_info=dog_info, user_pos=user_pos))
+            if st.session_state.cached_gps_for_api != current_gps or st.session_state.cached_poi_result is None:
+                with st.spinner("주변 산책로를 검색 중입니다..."):
+                    result = api_course_recommend(CourseRcommendRequest(dog_info=dog_info, user_pos=user_pos))
+                    st.session_state.cached_poi_result = result
+                    st.session_state.cached_gps_for_api = current_gps
+            else:
+                result = st.session_state.cached_poi_result
             
             poi_coordinates = [[p.latitude, p.longitude] for p in result.poi] if result.poi else []
 
@@ -92,15 +111,20 @@ def dogtrail_window():
 
             # 4. 지도 생성 (기본값)
             m = folium.Map(location=[user_lat, user_lon], zoom_start=16)
-            folium.CircleMarker([user_lat, user_lon], radius=8, color='blue', fill=True, fill_color='blue', popup="현위치").add_to(m)
+            folium.CircleMarker([user_lat, user_lon], radius=10, color='red', fill=True, fill_color='red', popup="현위치").add_to(m)
 
             # POI 마커 표시
             for idx, coords in enumerate(poi_coordinates):
-                icon_color = 'red' if st.session_state.selected_poi_idx == idx else 'green'
+                popup_text = f"""
+                    <b>{result.poi.place_nm}</b><br>
+                    주소: {result.poi.land_address}<br>
+                    {f"경로: {result.poi.cours_dc}<br>" if result.poi.cours_dc else ""}{f"제목: {result.poi.poi_title}" if result.poi.poi_title else ""}
+                    """
+                icon_color = 'yellow' if st.session_state.selected_poi_idx == idx else 'blue'
                 folium.Marker(
                     location=coords,
-                    popup=f"{result.poi[idx].place_nm}",
-                    icon=folium.Icon(color=icon_color, icon='paw', prefix='fa')
+                    popup=folium.Popup(popup_text, max_width=300),
+                    icon=folium.Icon(color=icon_color, icon='info sign')
                 ).add_to(m)
 
             # 5. 경로 탐색 및 그리기
@@ -146,6 +170,5 @@ def dogtrail_window():
                     except Exception as e:
                         st.error(f"경로를 찾을 수 없습니다: {e}")
 
-            # 지도 출력
-            # [UX 개선] returned_objects=[] 설정으로 지도 조작 시 리렌더링(화면 깜빡임/딜레이) 방지
+            # 지도 출력 ==> returned_objects=[]: 지도 조작 시 리렌더링(화면 깜빡임/딜레이) 방지
             st_folium(m, width=700, height=500, returned_objects=[])
