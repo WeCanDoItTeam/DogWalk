@@ -1,12 +1,11 @@
 import streamlit as st
 from PIL import Image
-import base64
 import os
 import streamlit.components.v1 as components
-from utils.menu import get_dogInfoList, set_image_path, show_bottom_icons
+from utils.menu import *# get_dogInfoList, set_image_path, show_bottom_icons
 from backend.func import dataclass
 from backend.llm_feed import DogInfoData,feed_recommend
-
+# from login_copy import image
 # ---------------------------
 # 강아지 정보 테이블
 # ---------------------------
@@ -21,7 +20,7 @@ def build_pet_info_table(petInfo: dict) -> str:
     ]
     html = "<h3>🐕 강아지 정보</h3><table>"
     for title, value in rows:
-        html += f"<tr><td style='background-color: #007bff1f'>{title}</td><td>{value}</td></tr>"
+        html += f"<tr><td style='background-color: #007bff1f;font-weight: bold;'>{title}</td><td>{value}</td></tr>"
     html += "</table>"
     return html
 
@@ -101,17 +100,6 @@ def AI_recommend_snack(petInfo):
     """
     return html
 # ---------------------------
-# 이미지 Base64 변환
-# ---------------------------
-def image_to_base64(image_path_or_bytes):
-    if isinstance(image_path_or_bytes, bytes):
-        b64_img = base64.b64encode(image_path_or_bytes).decode()
-    else:
-        with open(image_path_or_bytes, "rb") as f:
-            b64_img = base64.b64encode(f.read()).decode()
-    return b64_img
-
-# ---------------------------
 # UI 작성
 # ---------------------------
 def write_UI(petData):
@@ -125,25 +113,13 @@ def write_UI(petData):
         # 파일 업로더 (숨김)
     uploaded_file = st.file_uploader("이미지 업로드", type=["jpg","jpeg","png"], key="fileUploader", label_visibility="hidden")
     if uploaded_file:
-        image_path = set_image_path(uploaded_file)
+        image_path = save_image(uploaded_file)
+        set_image_path(image_path,uploaded_file)
 
     # 표시할 이미지 결정
     img_bytes =  open(image_path, "rb").read()
     b64_img = image_to_base64(img_bytes)
-
-
-    # if uploaded_file:
-    #     b64_img = uploaded_file.read()
-    #     print("업로드된 파일:", uploaded_file.name)
-
-    # # 표시할 이미지 결정
-    # img_bytes = b64_img or open(image_path, "rb").read()
-    # if b64_img:
-    #     print(uploaded_file)
-    #     set_image_path(uploaded_file)
-    #     print("이미지 저장 완료")
-    # b64_img = image_to_base64(img_bytes)
-    
+   
     # HTML 조립
     html = f"""
     <html>
@@ -227,6 +203,16 @@ def menu_window():
     petData = get_dogInfoList()
     # print(petData)
     write_UI(petData)
+def menu_window1():
+    image()
+
+
+
+
+
+
+
+
 
 if __name__ == "__main__":
     menu_window()
