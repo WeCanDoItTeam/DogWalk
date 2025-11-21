@@ -9,7 +9,7 @@ from st_bridge import bridge, html
 from PIL import Image, ImageOps
 import io
 import base64
-
+    
 def get_dogInfoList():
     """ 강아지의 모든정보 조회 """
     conn = get_connection()
@@ -223,3 +223,20 @@ def change_page_button():
                 st.rerun()
 
     html(show_bottom_icons(), key="bottom_nav") 
+def set_btn_css():
+    html(
+        f"""
+        <style>
+        .stButton > button:first-child {{
+         
+            background: #27ae60 !important;
+            color: white !important;
+        }}
+        .stButton > button:first-child:hover {{
+            background: #2ecc71 !important;  /* 또는 원하는 hover 색상 */
+            color: white !important;
+            cursor: pointer;
+        }}
+      
+        </style>
+    """)
