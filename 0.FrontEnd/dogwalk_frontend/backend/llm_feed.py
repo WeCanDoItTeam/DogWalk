@@ -95,7 +95,7 @@ def feed_recommend(dog_info: DogInfoData):
 
     result = llm_very_low.invoke(system_prompt)
     try:
-        description = json.loads(result.content+"}")
+        description = json.loads(result.content)
     except json.JSONDecodeError:
         empty_list = [{"description": ""} for _ in range(len(feeds_message))]
         description = {"feeds": empty_list, "snacks": empty_list}
