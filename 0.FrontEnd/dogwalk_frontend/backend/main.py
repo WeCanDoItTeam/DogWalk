@@ -15,8 +15,8 @@ def api_poi_placeview(request:POIPlaceViewRequest):
     return poi_placeview(request)
 
 # 챗봇 API
-def api_chatbot(request: str):
-    return get_dog_disease_recommendation(request)
+def api_chatbot(request: str, doginfo):
+    return get_dog_disease_recommendation(request, doginfo)
 
 # 사료간식 추천 API
 def api_feed_recommend(request:DogInfoData):
