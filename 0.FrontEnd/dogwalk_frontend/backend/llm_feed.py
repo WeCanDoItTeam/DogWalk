@@ -75,12 +75,11 @@ def feed_recommend(dog_info: DogInfoData):
     {search_results}
 
     출력:
-    - JSON 형식
     - 각 제품에 description만 포함, 제품 특징, 영양 성분, 어떤 강아지에게 적합한지 전문적으로 설명
     - 다른 텍스트, 설명, 인사말 금지
     - 각 제품의 title은 참고만, description에 title의 단어를 어떤 포함하지 말 것
     - 문장형 (2~3문장)
-    예시:
+    예시: *반드시 json 형식 출력*
     {{
         "feeds": [{{"description": "사료 설명"}}],
         "snacks": [{{"description": "간식 설명"}}]
@@ -95,7 +94,12 @@ def feed_recommend(dog_info: DogInfoData):
     )
 
     result = llm_very_low.invoke(system_prompt)
-    description = json.loads(result.content)
+    try:
+        description = json.loads(result.content+"}")
+    except json.JSONDecodeError:
+        empty_list = [{"description": ""} for _ in range(len(feeds_message))]
+        description = {"feeds": empty_list, "snacks": empty_list}
+
 
     feeds: List[FeedData] = [
     FeedData(
