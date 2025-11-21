@@ -34,7 +34,7 @@ def list_grooming():
             };
         }
     """)
-    st.title("🐶 미용 내용 리스트")
+    st.markdown('<h2>🐶 미용 내용 리스트</h2>', unsafe_allow_html=True)
     st.markdown("---")
     df = getList()
     

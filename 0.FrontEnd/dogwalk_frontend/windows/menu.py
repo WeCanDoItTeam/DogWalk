@@ -209,7 +209,7 @@ def menu_window():
             st.session_state.page = 'login'
             st.rerun()
 
-    st.title("🐶 강아지정보조회")
+    st.markdown('<h2>🐶 강아지정보조회</h2>', unsafe_allow_html=True)
     petData = get_dogInfoList()
     # print(petData)
     write_UI(petData)

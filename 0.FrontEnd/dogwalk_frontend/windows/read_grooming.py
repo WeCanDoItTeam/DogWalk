@@ -4,7 +4,7 @@ from datetime import date
 from utils.grooming import *
 
 def read_grooming():
-    st.title("🐶 미용 정보 수정")
+    st.markdown('<h2>🐶 미용 정보 수정</h2>', unsafe_allow_html=True)
     st.markdown("---")
     code = getCodeList("grooming")
     options = [(k, v) for k, v in code[1].items()]
