@@ -2,10 +2,9 @@ import streamlit as st
 from PIL import Image
 import os
 import streamlit.components.v1 as components
-from utils.menu import *# get_dogInfoList, set_image_path, show_bottom_icons
+from utils.menu import *
 from backend.func import dataclass
 from backend.llm_feed import DogInfoData,feed_recommend
-# from login_copy import image
 # ---------------------------
 # 강아지 정보 테이블
 # ---------------------------
