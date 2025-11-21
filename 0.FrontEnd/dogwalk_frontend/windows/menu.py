@@ -191,42 +191,23 @@ def menu_window():
     st.set_page_config(layout="wide")
     set_btn_css()
 
-    if st.session_state.get("is_mobile", True): 
-        c1, c2 = st.columns(2)
-        with c1:
-            if st.button("정보변경", use_container_width=True):
-                st.session_state.page = 'update_dog'
-                st.rerun()
-        with c2:
-            if st.button("미용등록", use_container_width=True):
-                st.session_state.page = 'list_grooming'
-                st.rerun()
-        
-        c3, c4 = st.columns(2)
-        with c4:
-            if st.button("로그아웃", use_container_width=True):
-                st.session_state.clear()
-                st.session_state.page = 'login'
-                st.rerun()
-    else:
+    col1, col2, col3, col4 = st.columns(4)
 
-        col1, col2, col3, col4 = st.columns(4)
+    with col1:
+        if st.button("정보변경"):
+            st.session_state.page = 'update_dog'
+            st.rerun()
 
-        with col1:
-            if st.button("정보변경"):
-                st.session_state.page = 'update_dog'
-                st.rerun()
+    with col2:
+        if st.button("미용등록"):
+            st.session_state.page = 'list_grooming'
+            st.rerun()
 
-        with col2:
-            if st.button("미용등록"):
-                st.session_state.page = 'list_grooming'
-                st.rerun()
-
-        with col4:
-            if st.button("로그아웃"):
-                st.session_state.clear()
-                st.session_state.page = 'login'
-                st.rerun()
+    with col4:
+        if st.button("로그아웃"):
+            st.session_state.clear()
+            st.session_state.page = 'login'
+            st.rerun()
 
     st.title("🐶 강아지정보조회")
     petData = get_dogInfoList()
