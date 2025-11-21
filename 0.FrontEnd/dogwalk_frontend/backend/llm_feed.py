@@ -8,9 +8,7 @@ from typing import List, Dict
 from concurrent.futures import ThreadPoolExecutor
 import time
 
-
-
-def naver_search(query: str, display: int = 1) -> List[Dict]:
+def naver_search(query: str, display: int = 3) -> List[Dict]:
     """
     네이버 쇼핑 API를 이용해 강아지 사료/간식 정보를 검색합니다.
     - query: 검색할 키워드  
@@ -53,8 +51,8 @@ def feed_recommend(dog_info: DogInfoData):
     start = time.time()
 
     with ThreadPoolExecutor() as executor:
-        future_feeds = executor.submit(naver_search, "강아지 사료 추천")
-        future_snacks = executor.submit(naver_search, "강아지 간식 추천")
+        future_feeds = executor.submit(naver_search, "강아지 사료 추천", 1)
+        future_snacks = executor.submit(naver_search, "강아지 간식 추천", 1)
         
         feeds_message = future_feeds.result()
         snacks_message = future_snacks.result()
@@ -78,9 +76,10 @@ def feed_recommend(dog_info: DogInfoData):
 
     출력:
     - JSON 형식
-    - 각 제품에 description만 포함
+    - 각 제품에 description만 포함, 제품 특징, 영양 성분, 어떤 강아지에게 적합한지 전문적으로 설명
     - 다른 텍스트, 설명, 인사말 금지
-    - title 활용 금지
+    - 각 제품의 title은 참고만, description에 title의 단어를 어떤 포함하지 말 것
+    - 문장형 (2~3문장)
     예시:
     {{
         "feeds": [{{"description": "사료 설명"}}],
