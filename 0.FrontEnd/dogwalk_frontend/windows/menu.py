@@ -203,16 +203,5 @@ def menu_window():
     petData = get_dogInfoList()
     # print(petData)
     write_UI(petData)
-def menu_window1():
-    image()
-
-
-
-
-
-
-
-
-
 if __name__ == "__main__":
     menu_window()

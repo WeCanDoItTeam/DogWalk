@@ -30,8 +30,8 @@ def get_dogInfoList():
                 cc.code_nm AS breed,a.all_months,
                 name, weight, img_path,
                 gender,
-                (case gender when 'Male' then '수컷'
-                else '암컷' end) gender_nm
+                (case gender when 'Male' then '남아'
+                else '여아' end) gender_nm
             FROM (
                 SELECT 
                     TIMESTAMPDIFF(YEAR, birthdate, CURDATE()) AS years,
