@@ -2,7 +2,7 @@ import mysql.connector
 from dbmanager import get_connection
 from st_bridge import bridge, html
 import base64
-
+import streamlit as st
 
 # 사용자 인증 함수
 def verify_user_credentials(user_id: str, user_passwd: str) -> bool:
@@ -33,11 +33,13 @@ def call_dog_id(user_id):
         cursor.close()
         conn.close()
 
+@st.cache_data(show_spinner=False)
 def set_background():
     with open("assets/hero-poodles-illustrator2.webp", "rb") as img_file:
         b64_str = base64.b64encode(img_file.read()).decode()
         BACKGROUND_IMAGE_URL =  f"data:image/webp;base64,{b64_str}"
-
+        return BACKGROUND_IMAGE_URL
+def set_css(BACKGROUND_IMAGE_URL):
     html(
         f"""
         <style>
@@ -98,4 +100,4 @@ def set_background():
         }}
       
         </style>
-        """)
+    """)

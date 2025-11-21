@@ -4,7 +4,8 @@ from utils.login import *
 # 2) 로그인 페이지 UI
 # ===========================
 def login_window():
-    set_background()
+    url= set_background()
+    set_css(url)
     if 'logged_in' not in st.session_state:
         st.session_state.logged_in = False
     if 'user_id' not in st.session_state:
