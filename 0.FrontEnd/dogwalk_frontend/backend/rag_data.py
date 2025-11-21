@@ -1,4 +1,5 @@
 from pathlib import Path
+import json
 
 # LangChain 임포트 (올바른 버전)
 from langchain_openai import OpenAIEmbeddings
@@ -65,11 +66,14 @@ def create_chain():
 
     질문: {input}
 
+    강아지 정보: {doginfo}
+
     답변: 위 지침을 준수하여, 질문에 대해 정확하고 친절하게 한국어로 답변해라.
     - 문맥이 있으면 전문적 답변
     - 문맥이 없으면 RAG는 사용하지 않고 일반 지식 기반 답변 (이전 대화 고려)
     - 질문이 없으면 RAG는 사용하지 않고 일반적인 반응만 제공 (이전 대화 고려)
     - 이전 대화가 있으면 그 내용을 고려
+    - 강아지 정보 기반 답변 (이름(name), 나이(age), 견종(breed), 성별(gender))
     """
 
     prompt = ChatPromptTemplate.from_template(template)
@@ -86,14 +90,14 @@ def create_chain():
     return rag_with_memory
     
 llm_instance = None
-def get_dog_disease_recommendation(question: str, session_id: str = "user"):
+def get_dog_disease_recommendation(question: str, doginfo, session_id: str = "user"):
     """강아지 질병"""
     global llm_instance
     if llm_instance is None:
         llm_instance = create_chain()
 
     try:
-        result = llm_instance.invoke({"input": question},
+        result = llm_instance.invoke({"input": question, "doginfo": json.dumps(doginfo, ensure_ascii=False)},
                                     config={"configurable": {"session_id": session_id}})
         return result.get("answer", "죄송합니다, 답변을 생성할 수 없습니다.")
     except Exception as e:

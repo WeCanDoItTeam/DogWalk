@@ -4,6 +4,7 @@ import threading
 import time
 from streamlit import _bottom 
 from utils.menu import show_bottom_icons
+from utils.menu import get_dogInfoList
 
 def chatbot_window() :
     st.set_page_config(page_title="반려견 ChatBot", layout="wide")
@@ -83,9 +84,13 @@ def chatbot_window() :
         placeholder = st.empty()
         response = {"answer": None}
 
+        dogData = get_dogInfoList()
+        doginfo = dogData["petInfo"]
+        doginfo["weight"] = float(doginfo["weight"])
+        
         # LLM 호출 쓰레드
         def fetch_answer():
-            response["answer"] = api_chatbot(prompt_text)
+            response["answer"] = api_chatbot(prompt_text,doginfo)
 
         thread = threading.Thread(target=fetch_answer)
         thread.start()
