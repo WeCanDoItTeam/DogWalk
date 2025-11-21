@@ -6,6 +6,9 @@ from streamlit.runtime.uploaded_file_manager import UploadedFile
 import os
 from datetime import datetime
 from st_bridge import bridge, html
+from PIL import Image, ImageOps
+import io
+import base64
 
 def get_dogInfoList():
     """ 강아지의 모든정보 조회 """
@@ -73,18 +76,40 @@ def get_dogInfoList():
         cursor.close()
         conn.close()
 
+def save_image(uploaded_file: UploadedFile):
+    new_name = f"assets/dog_{datetime.now().strftime('%Y%m%d_%H%M%S')}.webp"
+    print(new_name)
+    base_width=800
+    ori_image = Image.open(uploaded_file)
+    image = ImageOps.exif_transpose(ori_image)
+    width, height = image.size
+    print(width)
+    if width > base_width :
+        w_percent = base_width/image.size[0]
+        height = int(float(image.size[1])*w_percent)
+        width = base_width
+        img_resized = image.resize((width, height), Image.LANCZOS) 
+    webp_buffer = io.BytesIO()
+    image.save(webp_buffer,format="WEBP", quality=80)
+    webp_buffer.seek(0)
+    print(new_name)
+    with open(f"{new_name}","wb") as f:
+        f.write(webp_buffer.getvalue())
+    return new_name
+# ---------------------------
+# 이미지 Base64 변환
+# ---------------------------
+@st.cache_data(show_spinner=False)
+def image_to_base64(image_path_or_bytes):
+    if isinstance(image_path_or_bytes, bytes):
+        b64_img = base64.b64encode(image_path_or_bytes).decode()
+    else:
+        with open(image_path_or_bytes, "rb") as f:
+            b64_img = base64.b64encode(f.read()).decode()
+    return b64_img
 
-def set_image_path(uploaded_file: UploadedFile):
+def set_image_path(save_path, uploaded_file: UploadedFile):
     dog_id = st.session_state.get('dog_id')
-    ext = os.path.splitext(uploaded_file.name)[1]
-    new_name = f"dog_{datetime.now().strftime('%Y%m%d_%H%M%S')}{ext}"
-    
-    save_path = os.path.join("assets/", new_name)
-    # 서버에 저장
-    file_bytes = uploaded_file.read()
-    with open(save_path, "wb") as f:
-        f.write(file_bytes)
-
     conn = get_connection()
     cursor = conn.cursor()
     try:
