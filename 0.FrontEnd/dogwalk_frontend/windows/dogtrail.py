@@ -2,6 +2,9 @@ import streamlit as st
 from streamlit_geolocation import streamlit_geolocation
 from streamlit_folium import st_folium
 import folium
+from folium import CustomIcon
+from folium import Element
+import os
 import osmnx as ox
 import networkx as nx
 from datetime import datetime, date
@@ -47,7 +50,7 @@ def get_dog_info():
 
 
 def dogtrail_window():
-    st.title("반려견 산책로 추천 🐕")   
+    st.title("반려견 산책로 추천")   
     
     # 0. 세션 상태 초기화
     if 'locations' not in st.session_state: st.session_state.locations = [] 
@@ -59,18 +62,15 @@ def dogtrail_window():
     if 'cached_poi_result' not in st.session_state: st.session_state.cached_poi_result = None
     if 'cached_gps_for_api' not in st.session_state: st.session_state.cached_gps_for_api = None   
 
-    # === 1. 산책 시작/종료 및 위치 제어 패널 ===
-    st.markdown("### ⏱️ 산책 제어 및 위치 설정")
+    st.markdown("###### 산책 시작/종료 시 버튼을 눌러 기록해주세요")
     col1, col2 = st.columns([1, 1])
     
-    # [기능 1] 산책 시작/종료 버튼
+    # 산책 시작/종료 버튼
     with col1:
         if not st.session_state.is_walking:
-            # 산책 시작 버튼
             if st.button("🏃 산책 시작", type="primary", use_container_width=True):
                 st.session_state.is_walking = True
                 start_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-                # 새로운 기록 생성 (finish_time은 아직 None)
                 st.session_state.walk_start_finish_time.append({
                     "start_time": start_time,
                     "finish_time": None
@@ -78,23 +78,19 @@ def dogtrail_window():
                 st.success(f"산책을 시작합니다! ({start_time})")
                 st.rerun()
         else:
-            # 산책 종료 버튼
             st.info("산책 중입니다... 🐾")
             if st.button("🛑 산책 종료", type="secondary", use_container_width=True):
                 st.session_state.is_walking = False
                 finish_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-                # 가장 최근 기록(마지막 리스트 요소)의 finish_time 업데이트
                 if st.session_state.walk_start_finish_time:
                     st.session_state.walk_start_finish_time[-1]["finish_time"] = finish_time
-                st.success(f"산책을 종료했습니다! ({finish_time})")
+                st.success(f"산책을 종료합니다! ({finish_time})")
                 st.rerun()
 
-    # [기능 2] 실시간 GPS 업데이트 (항상 노출)
+    # GPS 정보 수집
     with col2:
-        # 위치 정보 갱신을 위한 버튼 (라벨만 변경하여 직관성 부여)
         gps_data = streamlit_geolocation()
         
-        # GPS 데이터가 들어왔을 때 처리 로직
         if gps_data and gps_data.get("latitude"):
             new_lat = gps_data["latitude"]
             new_lon = gps_data["longitude"]
@@ -106,18 +102,15 @@ def dogtrail_window():
                 last_loc = st.session_state.locations[-1]
                 last_saved_gps = (last_loc['user_lat'], last_loc['user_lon'])
             
-            # 위치가 변경되었을 때만 업데이트 (중복 리런 방지)
+            # 위치가 변경되었을 때만 업데이트
             if current_gps != last_saved_gps:
                 st.session_state.locations.append({
                     "user_lat": new_lat, 
                     "user_lon": new_lon, 
-                    "time_stamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                 })
                 st.rerun()
 
     st.markdown("---")
-
-    # === 2. 지도 및 추천 로직 ===
     
     user_lat = None
     user_lon = None
@@ -131,7 +124,7 @@ def dogtrail_window():
     # 위치 데이터가 아예 없는 경우 (초기 화면)
     if user_lat is None:
         st.warning("📍 지도를 보려면 위 'Get Location' 버튼을 눌러 위치 권한을 허용해주세요.")
-        default_m = folium.Map(location=[37.5665, 126.9780], zoom_start=16) # 서울 시청
+        default_m = folium.Map(location=[37.5665, 126.9780], zoom_start=16, zoom_control=False) # 서울 시청
         st_folium(default_m, width=700, height=500, returned_objects=[])
         return
 
@@ -158,16 +151,43 @@ def dogtrail_window():
         poi_coordinates = [[p.latitude, p.longitude] for p in result.poi] if result.poi else []
 
         # 3-3. POI 선택 버튼 UI
-        st.subheader("🎯 추천 산책로 선택")
+        st.markdown("###### 추천 산책로 선택")
+
+        # CSS 스타일 추가
+        st.markdown("""
+        <style>
+            /* 선택된 버튼 스타일 */
+            div[data-testid="column"] button[kind="secondary"] {
+            border: 3px solid red !important;
+            background-color: #ffe6e6 !important;
+            }
+        </style>
+        """, unsafe_allow_html=True)
+
         cols = st.columns(3)
         for idx, poi in enumerate(result.poi):
-            if cols[idx].button(f"📍 {poi.place_nm}", key=f"poi_{idx}", use_container_width=True):
+            button_type = "primary" if st.session_state.selected_poi_idx == idx else "secondary"
+            
+            if cols[idx].button(f"📍 {poi.place_nm}", key=f"poi_{idx}", type=button_type, use_container_width=True):
                 st.session_state.selected_poi_idx = idx
                 st.rerun()
                     
         # 3-4. 지도 생성 (기본값: 유저 위치 중심)
-        m = folium.Map(location=current_gps, zoom_start=16)
-        folium.CircleMarker(current_gps, radius=10, color='red', fill=True, fill_color='red', popup="현위치").add_to(m)
+        BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+        ICON_PATH = os.path.join(BASE_DIR, "..", "assets", "icons8-marker.apng")
+        
+        custom_icon = CustomIcon(
+        icon_image=ICON_PATH,
+        icon_size=(32, 32)
+        )
+        
+        m = folium.Map(location=current_gps, zoom_start=16, zoom_control=False)
+        folium.Marker(
+            location=current_gps,
+            radius=10,
+            tooltip="현위치",
+            icon=custom_icon
+        ).add_to(m)
         
         # POI 마커 표시
         for idx, coords in enumerate(poi_coordinates):
@@ -213,8 +233,37 @@ def dogtrail_window():
                     sw = [min(lat for lat, lon in route_coords), min(lon for lat, lon in route_coords)]
                     ne = [max(lat for lat, lon in route_coords), max(lon for lat, lon in route_coords)]
                     m.fit_bounds([sw, ne])
-                    
-                    st.success(f"🐾 예상 거리: {route_length/1000:.2f}km (약 {int(route_length/80)}분 소요)")
+
+                    # 지도 위에 거리 정보 표시 (HTML 박스)
+                    distance_km = route_length / 1000
+                    estimated_time = int(route_length / 80)
+
+                    distance_html = f"""
+                    <div style="position: fixed; 
+                                top: 10px; 
+                                left: 50%; 
+                                transform: translateX(-50%);
+                                width: auto;
+                                padding: 10px 20px;
+                                background-color: rgba(255, 255, 255, 0.95);
+                                border: 2px solid #FF0000;
+                                border-radius: 10px;
+                                box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+                                z-index: 9999;
+                                text-align: center;
+                                font-family: Arial, sans-serif;">
+                        <div style="font-size: 16px; font-weight: bold; color: #333; margin-bottom: 5px;">
+                            🐾 예상 산책 정보
+                        </div>
+                        <div style="font-size: 14px; color: #333;">
+                            <span style="font-weight: bold;">거리:</span> {distance_km:.2f}km<br>
+                            <span style="font-weight: bold;">소요시간:</span> 약 {estimated_time}분
+                        </div>
+                    </div>
+                    """
+
+                    # HTML을 지도에 추가
+                    m.get_root().html.add_child(Element(distance_html))
                     
                 except Exception as e:
                     st.error(f"경로를 찾을 수 없습니다: {e}")
@@ -222,5 +271,11 @@ def dogtrail_window():
         # 3-6. 지도 출력
         st_folium(m, width=700, height=500, returned_objects=[])
     
-    
+    # st.write(st.session_state.walk_start_finish_time)
+    # st.write(st.session_state.cached_gps_for_api)
+    # st.write(st.session_state.locations)
+    st.markdown("---")
+    if st.button("산책 일지", key="walktime", type="primary", use_container_width=True):
+        st.session_state.page = 'walkstats'
+        st.rerun()
     

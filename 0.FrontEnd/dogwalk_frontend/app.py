@@ -11,6 +11,7 @@ from windows.read_grooming import read_grooming
 from windows.register_grooming import register_grooming
 from windows.list_grooming import list_grooming
 from windows.dogtrail import dogtrail_window
+from windows.walk_stats import walk_stats_window
 
 # 페이지 구성을 넓게 사용 (1번만 명시)
 st.set_page_config(layout="wide")
@@ -49,6 +50,9 @@ def main():
         change_page_button()
     elif st.session_state.page == 'dogtrail':
         dogtrail_window()
+        change_page_button()
+    elif st.session_state.page == 'walkstats':
+        walk_stats_window()
         change_page_button()
     else:
         # 오류 처리 또는 기본 페이지로 리다이렉트

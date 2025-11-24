@@ -50,7 +50,8 @@ def login_window():
                     st.session_state.user_id = user_id
                     st.session_state.dog_id = call_dog_id(user_id)
                     st.session_state.logged_in = True
-                    st.session_state.page = "menu"
+                    st.session_state.page = "dogtrail"
+                    # st.session_state.page = "menu"
                     st.rerun()
                 else:
                     placeholder.error("아이디 또는 비밀번호가 잘못되었습니다.")  

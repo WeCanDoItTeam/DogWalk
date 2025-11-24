@@ -2,6 +2,7 @@ import streamlit as st
 import mysql.connector
 from dbmanager import get_connection
 
+@st.cache_data(ttl=3600)
 def get_breed_name():
     """등록된 모든 견종을 가져옵니다."""
     conn = get_connection()

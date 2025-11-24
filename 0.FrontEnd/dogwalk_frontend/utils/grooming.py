@@ -4,6 +4,8 @@ from dbmanager import get_connection
 import pandas as pd
 from datetime import datetime
 import ast
+
+@st.cache_data(ttl=1800)
 def getCodeList(code_cd):
     conn = get_connection()
     if not conn: 
