@@ -11,7 +11,7 @@ from backend.func.cons import *
 from backend.func.redis_connect import *
 from dbmanager import get_connection
 
-# [최적화] 그래프 반경을 2000m -> 1500m로 줄여 다운로드 속도 향상
+# [최적화] 그래프 캐싱 (네트워크 비용 절감)
 @st.cache_resource(ttl=3600)
 def get_walk_graph(lat, lon, dist=1500):
     # network_type='walk'로 도보 경로만 가져옴
@@ -45,107 +45,182 @@ def get_dog_info():
         cursor.close()
         conn.close()
 
+
 def dogtrail_window():
     st.title("반려견 산책로 추천 🐕")   
     
-    # 세션 초기화
-    if 'locations' not in st.session_state: st.session_state.locations = [] # 리스트 안 딕셔너리 형태
-    if 'selected_poi_idx' not in st.session_state: st.session_state.selected_poi_idx = None # int
-    if 'last_gps_data' not in st.session_state: st.session_state.last_gps_data = None # 튜플 (lat, lon)
-        
-    # 1. GPS 데이터 수신
-    st.info("📍 정확한 추천을 위해 위치 권한을 허용해주세요.")
-    gps_data = streamlit_geolocation()
+    # 0. 세션 상태 초기화
+    if 'locations' not in st.session_state: st.session_state.locations = [] 
+    if 'selected_poi_idx' not in st.session_state: st.session_state.selected_poi_idx = None 
+    if 'walk_start_finish_time' not in st.session_state: st.session_state.walk_start_finish_time = [] 
+    if 'is_walking' not in st.session_state: st.session_state.is_walking = False # 산책 상태 플래그
+    
+    # API 캐싱용 상태
+    if 'cached_poi_result' not in st.session_state: st.session_state.cached_poi_result = None
+    if 'cached_gps_for_api' not in st.session_state: st.session_state.cached_gps_for_api = None   
 
-    if gps_data and gps_data.get("latitude"):
-        user_lat = gps_data["latitude"]
-        user_lon = gps_data["longitude"]
+    # === 1. 산책 시작/종료 및 위치 제어 패널 ===
+    st.markdown("### ⏱️ 산책 제어 및 위치 설정")
+    col1, col2 = st.columns([1, 1])
+    
+    # [기능 1] 산책 시작/종료 버튼
+    with col1:
+        if not st.session_state.is_walking:
+            # 산책 시작 버튼
+            if st.button("🏃 산책 시작", type="primary", use_container_width=True):
+                st.session_state.is_walking = True
+                start_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                # 새로운 기록 생성 (finish_time은 아직 None)
+                st.session_state.walk_start_finish_time.append({
+                    "start_time": start_time,
+                    "finish_time": None
+                })
+                st.success(f"산책을 시작합니다! ({start_time})")
+                st.rerun()
+        else:
+            # 산책 종료 버튼
+            st.info("산책 중입니다... 🐾")
+            if st.button("🛑 산책 종료", type="secondary", use_container_width=True):
+                st.session_state.is_walking = False
+                finish_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                # 가장 최근 기록(마지막 리스트 요소)의 finish_time 업데이트
+                if st.session_state.walk_start_finish_time:
+                    st.session_state.walk_start_finish_time[-1]["finish_time"] = finish_time
+                st.success(f"산책을 종료했습니다! ({finish_time})")
+                st.rerun()
+
+    # [기능 2] 실시간 GPS 업데이트 (항상 노출)
+    with col2:
+        # 위치 정보 갱신을 위한 버튼 (라벨만 변경하여 직관성 부여)
+        gps_data = streamlit_geolocation()
         
-        # GPS 로그 저장 로직 (geolocation 버튼 누를 때마다 기록)
-        current_gps = (user_lat, user_lon)
-        if st.session_state.last_gps_data != current_gps:
-            st.session_state.locations.append({
-                "user_lat": user_lat, "user_lon": user_lon, 
-                "time_stamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-            })
-            st.session_state.last_gps_data = current_gps
-        
-        # 2. API 호출 및 POI 확보
-        dog_details = get_dog_info()
-        
-        if dog_details:
-            dog_info = DogInfoData(age=dog_details[0], breed=dog_details[1], gender=dog_details[2], weight=dog_details[3])
-            user_pos = UserPosData(user_lat=user_lat, user_lon=user_lon)
+        # GPS 데이터가 들어왔을 때 처리 로직
+        if gps_data and gps_data.get("latitude"):
+            new_lat = gps_data["latitude"]
+            new_lon = gps_data["longitude"]
             
-            # [속도 개선] 중복 API 호출 제거 (한 번만 호출)
-            result = api_course_recommend(CourseRcommendRequest(dog_info=dog_info, user_pos=user_pos))
+            # 기존 위치와 다르거나, 위치 정보가 아예 없을 때 저장
+            current_gps = (new_lat, new_lon)
+            last_saved_gps = None
+            if st.session_state.locations:
+                last_loc = st.session_state.locations[-1]
+                last_saved_gps = (last_loc['user_lat'], last_loc['user_lon'])
             
-            poi_coordinates = [[p.latitude, p.longitude] for p in result.poi] if result.poi else []
+            # 위치가 변경되었을 때만 업데이트 (중복 리런 방지)
+            if current_gps != last_saved_gps:
+                st.session_state.locations.append({
+                    "user_lat": new_lat, 
+                    "user_lon": new_lon, 
+                    "time_stamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                })
+                st.rerun()
 
-            # 3. POI 선택 UI
-            st.subheader("🎯 추천 산책로 선택")
-            cols = st.columns(3)
-            for idx, poi in enumerate(result.poi):
-                if cols[idx].button(f"📍 {poi.place_nm}", key=f"poi_{idx}", use_container_width=True):
-                    st.session_state.selected_poi_idx = idx
-                    st.rerun()
+    st.markdown("---")
 
-            # 4. 지도 생성 (기본값)
-            m = folium.Map(location=[user_lat, user_lon], zoom_start=16)
-            folium.CircleMarker([user_lat, user_lon], radius=8, color='blue', fill=True, fill_color='blue', popup="현위치").add_to(m)
+    # === 2. 지도 및 추천 로직 ===
+    
+    user_lat = None
+    user_lon = None
 
-            # POI 마커 표시
-            for idx, coords in enumerate(poi_coordinates):
-                icon_color = 'red' if st.session_state.selected_poi_idx == idx else 'green'
-                folium.Marker(
-                    location=coords,
-                    popup=f"{result.poi[idx].place_nm}",
-                    icon=folium.Icon(color=icon_color, icon='paw', prefix='fa')
-                ).add_to(m)
+    # 세션에 저장된 최신 위치 가져오기
+    if st.session_state.locations:
+        last_loc = st.session_state.locations[-1]
+        user_lat = last_loc['user_lat']
+        user_lon = last_loc['user_lon']
 
-            # 5. 경로 탐색 및 그리기
-            if st.session_state.selected_poi_idx is not None:
-                dest_lat, dest_lon = poi_coordinates[st.session_state.selected_poi_idx]
-                
-                with st.spinner("최적 산책 경로를 계산 중입니다..."):
-                    try:
-                        # 그래프 로드 (캐싱된 함수 사용)
-                        G = get_walk_graph(user_lat, user_lon)
-                        
-                        # 노드 찾기
-                        orig_node = ox.nearest_nodes(G, user_lon, user_lat)
-                        dest_node = ox.nearest_nodes(G, dest_lon, dest_lat)
-                        
-                        # 경로 계산 (Dijkstra)
-                        route = nx.shortest_path(G, orig_node, dest_node, weight='length')
-                        
-                        # 노드 ID 리스트를 위경도 좌표 리스트로 변환
-                        route_coords = [(G.nodes[node]['y'], G.nodes[node]['x']) for node in route]
-                        
-                        # [버그 수정] AttributeError 방지를 위한 직접 계산
-                        route_length = 0
-                        for u, v in zip(route[:-1], route[1:]):
-                            edge_data = G.get_edge_data(u, v)
-                            length = min([d.get('length', 0) for d in edge_data.values()])
-                            route_length += length
-                        
-                        # 경로 그리기
-                        folium.PolyLine(
-                            locations=route_coords,
-                            color='blue', weight=5, opacity=0.7,
-                            tooltip=f"거리: {route_length/1000:.2f}km"
-                        ).add_to(m)
-                        
-                        # [UX 개선] 경로 전체가 보이도록 지도 영역 자동 맞춤 (Fit Bounds)
-                        sw = [min(lat for lat, lon in route_coords), min(lon for lat, lon in route_coords)]
-                        ne = [max(lat for lat, lon in route_coords), max(lon for lat, lon in route_coords)]
-                        m.fit_bounds([sw, ne])
-                        
-                        st.success(f"🐾 예상 거리: {route_length/1000:.2f}km (약 {int(route_length/80)}분 소요)")
-                        
-                    except Exception as e:
-                        st.error(f"경로를 찾을 수 없습니다: {e}")
+    # 위치 데이터가 아예 없는 경우 (초기 화면)
+    if user_lat is None:
+        st.warning("📍 지도를 보려면 위 'Get Location' 버튼을 눌러 위치 권한을 허용해주세요.")
+        default_m = folium.Map(location=[37.5665, 126.9780], zoom_start=16) # 서울 시청
+        st_folium(default_m, width=700, height=500, returned_objects=[])
+        return
 
-            # 지도 출력
-            # [UX 개선] returned_objects=[] 설정으로 지도 조작 시 리렌더링(화면 깜빡임/딜레이) 방지
-            st_folium(m, width=700, height=500, returned_objects=[])
+    # === 3. 위치 데이터 확보 후 자동 실행 로직 ===
+    
+    current_gps = (user_lat, user_lon)
+    
+    # 3-1. 강아지 정보 및 API 호출
+    dog_details = get_dog_info()
+    
+    if dog_details:
+        dog_info = DogInfoData(age=dog_details[0], breed=dog_details[1], gender=dog_details[2], weight=dog_details[3])
+        user_pos = UserPosData(user_lat=user_lat, user_lon=user_lon)
+        
+        # 3-2. API 호출 (캐싱 적용)
+        if st.session_state.cached_gps_for_api != current_gps or st.session_state.cached_poi_result is None:
+            with st.spinner("🐶 AI가 주변 산책로를 분석 중입니다..."):
+                result = api_course_recommend(CourseRcommendRequest(dog_info=dog_info, user_pos=user_pos))
+                st.session_state.cached_poi_result = result
+                st.session_state.cached_gps_for_api = current_gps
+        else:
+            result = st.session_state.cached_poi_result
+        
+        poi_coordinates = [[p.latitude, p.longitude] for p in result.poi] if result.poi else []
+
+        # 3-3. POI 선택 버튼 UI
+        st.subheader("🎯 추천 산책로 선택")
+        cols = st.columns(3)
+        for idx, poi in enumerate(result.poi):
+            if cols[idx].button(f"📍 {poi.place_nm}", key=f"poi_{idx}", use_container_width=True):
+                st.session_state.selected_poi_idx = idx
+                st.rerun()
+                    
+        # 3-4. 지도 생성 (기본값: 유저 위치 중심)
+        m = folium.Map(location=current_gps, zoom_start=16)
+        folium.CircleMarker(current_gps, radius=10, color='red', fill=True, fill_color='red', popup="현위치").add_to(m)
+        
+        # POI 마커 표시
+        for idx, coords in enumerate(poi_coordinates):
+            popup_text = f"""
+                <b>{result.poi[idx].place_nm}</b><br>
+                주소: {result.poi[idx].land_address}<br>
+                {f"경로: {result.poi[idx].cours_dc}<br>" if result.poi[idx].cours_dc else ""}
+                """
+            icon_color = 'yellow' if st.session_state.selected_poi_idx == idx else 'blue'
+            folium.Marker(
+                location=coords,
+                popup=folium.Popup(popup_text, max_width=300),
+                icon=folium.Icon(color=icon_color, icon='info-sign')
+            ).add_to(m)
+            
+        # 3-5. 경로 탐색 및 그리기
+        if st.session_state.selected_poi_idx is not None:
+            dest_lat, dest_lon = poi_coordinates[st.session_state.selected_poi_idx]
+    
+            with st.spinner("최적 산책 경로를 계산 중입니다..."):
+                try:
+                    G = get_walk_graph(user_lat, user_lon)
+                    
+                    orig_node = ox.nearest_nodes(G, user_lon, user_lat)
+                    dest_node = ox.nearest_nodes(G, dest_lon, dest_lat)
+                    
+                    route = nx.shortest_path(G, orig_node, dest_node, weight='length')
+                    
+                    route_coords = [(G.nodes[node]['y'], G.nodes[node]['x']) for node in route]
+                        
+                    route_length = 0
+                    for u, v in zip(route[:-1], route[1:]):
+                        edge_data = G.get_edge_data(u, v)
+                        length = min([d.get('length', 0) for d in edge_data.values()])
+                        route_length += length
+                    
+                    folium.PolyLine(
+                        locations=route_coords,
+                        color='blue', weight=5, opacity=0.7,
+                        tooltip=f"거리: {route_length/1000:.2f}km"
+                    ).add_to(m)
+                    
+                    sw = [min(lat for lat, lon in route_coords), min(lon for lat, lon in route_coords)]
+                    ne = [max(lat for lat, lon in route_coords), max(lon for lat, lon in route_coords)]
+                    m.fit_bounds([sw, ne])
+                    
+                    st.success(f"🐾 예상 거리: {route_length/1000:.2f}km (약 {int(route_length/80)}분 소요)")
+                    
+                except Exception as e:
+                    st.error(f"경로를 찾을 수 없습니다: {e}")
+
+        # 3-6. 지도 출력
+        st_folium(m, width=700, height=500, returned_objects=[])
+    
+    
+    

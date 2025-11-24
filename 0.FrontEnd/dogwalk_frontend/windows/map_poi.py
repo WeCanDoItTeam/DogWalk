@@ -103,27 +103,18 @@ def map_poi_window():
         col1, col2 = st.columns(2)
 
         with col1:
-            category_options = {
-                "산책": "walk",
-                "문화": "culture",
-                "식당": "eat",
-                "병원": "hospital",
-                "여행": "trip",
-                "미용": "service",
-                "동물샵": "shop"
-            }
-            category_korean = st.selectbox(
-                "카테고리", category_options.keys()
+            category = st.selectbox(
+                "카테고리",
+                ["walk", "culture", "eat", "hospital", "trip", "service", "shop"]
             )
-            category = category_options[category_korean]
 
         with col2:
             radius = st.number_input(
                 "탐색 반경 (km)",
-                min_value=1,
-                max_value=10,
-                value=3,
-                step=1
+                min_value=0.1,
+                max_value=10.0,
+                value=3.0,
+                step=1.0
             )
         st.markdown("""
             <style>

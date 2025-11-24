@@ -1,10 +1,12 @@
 import streamlit as st
 from PIL import Image
+import base64
 import os
 import streamlit.components.v1 as components
-from utils.menu import *
+from utils.menu import get_dogInfoList, set_image_path
 from backend.func import dataclass
 from backend.llm_feed import DogInfoData,feed_recommend
+
 # ---------------------------
 # 강아지 정보 테이블
 # ---------------------------
@@ -19,7 +21,7 @@ def build_pet_info_table(petInfo: dict) -> str:
     ]
     html = "<h3>🐕 강아지 정보</h3><table>"
     for title, value in rows:
-        html += f"<tr><td style='background-color: #007bff1f;font-weight: bold;'>{title}</td><td>{value}</td></tr>"
+        html += f"<tr><td>{title}</td><td>{value}</td></tr>"
     html += "</table>"
     return html
 
@@ -31,9 +33,9 @@ def build_vaccine_table(vaccins: list) -> str:
         <h3>💉 백신 정보</h3>
         <table>
             <tr>
-                <th style="background-color: #007bff1f">순번</th>
-                <th style="background-color: #007bff1f">백신명</th>
-                <th style="background-color: #007bff1f">접종일</th>
+                <th>순번</th>
+                <th>백신명</th>
+                <th>접종일</th>
             </tr>
     """
     for v in vaccins:
@@ -54,15 +56,13 @@ def AI_recommend_snack(petInfo):
         age=int(petInfo.get("all_months")),
         breed= str(petInfo.get("breed")),
         gender= str(petInfo.get("gender")),
-        weight= float(petInfo.get("weight")))
+        weight= int(petInfo.get("weight")))
     
-    data = feed_recommend(dataInfo)
+    feeds, snacks = feed_recommend(dataInfo)
 
     # 추천 사료 / 간식 리스트 준비
-    arFeed = [feed for feed in data.feeds]
-    arSnack = [snack for snack in data.snacks]
-
-    print(arFeed)
+    arFeed = [feed for feed in feeds[1]]
+    arSnack = [snack for snack in snacks[1]]
 
     # HTML 테이블 시작
     html = """
@@ -70,8 +70,8 @@ def AI_recommend_snack(petInfo):
     <table border="1" cellspacing="0" cellpadding="5">
         <thead>
             <tr>
-                <th style="background-color: #007bff1f">추천사료</th>
-                <th style="background-color: #007bff1f">추천간식</th>
+                <th>추천사료</th>
+                <th>추천간식</th>
             </tr>
         </thead>
         <tbody>
@@ -81,13 +81,13 @@ def AI_recommend_snack(petInfo):
     for feed_item, snack_item in zip(arFeed, arSnack):
         html += f"""
             <tr>
-                <td type="vertical-align: top;">
+                <td>
                     <strong>{feed_item.title}</strong><br>
-                    <div style="text-align:left">{feed_item.description}</div>
+                    {feed_item.description}
                 </td>
-                <td type="vertical-align: top;">
+                <td>
                     <strong>{snack_item.title}</strong><br>
-                    <div style="text-align:left">{snack_item.description}</div>
+                    {snack_item.description}
                 </td>
             </tr>
         """
@@ -99,26 +99,51 @@ def AI_recommend_snack(petInfo):
     """
     return html
 # ---------------------------
+# 이미지 Base64 변환
+# ---------------------------
+def image_to_base64(image_path_or_bytes):
+    if isinstance(image_path_or_bytes, bytes):
+        b64_img = base64.b64encode(image_path_or_bytes).decode()
+    else:
+        with open(image_path_or_bytes, "rb") as f:
+            b64_img = base64.b64encode(f.read()).decode()
+    return b64_img
+
+# ---------------------------
 # UI 작성
 # ---------------------------
 def write_UI(petData):
     petInfo = petData["petInfo"]
     vaccins = petData["vaccinations"]
     image_path = petInfo.get("img_path", "")
-
-    if not image_path or not os.path.exists(image_path):
+    b64_img=""
+    if not image_path:
         image_path = "assets/dog_logo.png"
-    
-        # 파일 업로더 (숨김)
+
+    print("이미지 경로:", image_path)
+    # 파일 업로더 (숨김)
     uploaded_file = st.file_uploader("이미지 업로드", type=["jpg","jpeg","png"], key="fileUploader", label_visibility="hidden")
     if uploaded_file:
-        image_path = save_image(uploaded_file)
-        set_image_path(image_path,uploaded_file)
+        image_path = set_image_path(uploaded_file)
 
     # 표시할 이미지 결정
     img_bytes =  open(image_path, "rb").read()
     b64_img = image_to_base64(img_bytes)
-   
+
+
+    # if uploaded_file:
+    #     b64_img = uploaded_file.read()
+    #     print("업로드된 파일:", uploaded_file.name)
+
+    # # 표시할 이미지 결정
+    # img_bytes = b64_img or open(image_path, "rb").read()
+    # if b64_img:
+    #     print(uploaded_file)
+    #     set_image_path(uploaded_file)
+    #     print("이미지 저장 완료")
+    # b64_img = image_to_base64(img_bytes)
+    
+
     # HTML 조립
     html = f"""
     <html>
@@ -140,7 +165,7 @@ def write_UI(petData):
                 height: 150px;
                 object-fit: cover;
                 border-radius: 50%;
-                border: 2px solid #08376970;
+                border: 2px solid #444;
                 display: block;
                 margin: 0 auto;
                 cursor: pointer;
@@ -155,6 +180,7 @@ def write_UI(petData):
                 height: 60px;
                 width: 100px;
             }}
+
         </style>
     </head>
     <body>
@@ -168,50 +194,31 @@ def write_UI(petData):
 
         <!-- 백신 정보 -->
         {build_vaccine_table(vaccins)}
+
+        <!-- AI추천 간식 정보 -->
     </body>
     </html>
     """
-    container = st.empty()
-    container.html(html + show_bottom_icons())
-
-    if "recommend_snack" not in st.session_state:
-        st.session_state.recommend_snack = None
-
-    if st.session_state.recommend_snack is None:
-        st.session_state.recommend_snack = AI_recommend_snack(petInfo)
-
-    update_html = html + st.session_state.recommend_snack
-    container.html(update_html)
-
+    components.html(html, height=1200, scrolling=True)
 
 # ---------------------------
 # 메인 실행
 # ---------------------------
 def menu_window():
-    st.set_page_config(layout="wide")
-    set_btn_css()
-
-    col1, col2, col3, col4 = st.columns(4)
-
+    col1,col2,col3,col4 = st.columns([0.2,0.2,1,1])
     with col1:
         if st.button("정보변경"):
             st.session_state.page = 'update_dog'
             st.rerun()
-
     with col2:
         if st.button("미용등록"):
             st.session_state.page = 'list_grooming'
             st.rerun()
 
-    with col4:
-        if st.button("로그아웃"):
-            st.session_state.clear()
-            st.session_state.page = 'login'
-            st.rerun()
-
-    st.markdown('<h2>🐶 강아지정보조회</h2>', unsafe_allow_html=True)
+    st.title("🐶 강아지정보조회")
     petData = get_dogInfoList()
     # print(petData)
     write_UI(petData)
+
 if __name__ == "__main__":
     menu_window()
