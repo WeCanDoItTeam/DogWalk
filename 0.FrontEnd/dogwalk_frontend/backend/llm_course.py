@@ -23,7 +23,7 @@ def walk_recommend(dog_info: DogInfoData):
     다음 강아지 정보를 참고하여 권장 산책 시간과 강도를 추천해주세요.
     - 강아지 종류: {breed}
     - 나이: {age}개월
-    - 성별: {gender} (0=수컷, 1=암컷)
+    - 성별: {gender} (Male , Female)
     - 몸무게: {weight}kg 
     
     intensity 기준:
@@ -61,7 +61,7 @@ def poi_recommend(walk_data:WalkRecommendationData, user_pos:UserPosData):
     speed_kmh = 4 # 속도 (성인 기준 평균 속도 4km/h)
     radius = min(2,speed_kmh * (walk_data.duration_min / 60)) # 최대 이동 거리 계산 (최대 반경 2km 제한)
     
-    categories = [GEO_WALK, GEO_CULTURE, GEO_EAT]
+    categories = [GEO_WALK]
     filtered_values = []
 
     try:

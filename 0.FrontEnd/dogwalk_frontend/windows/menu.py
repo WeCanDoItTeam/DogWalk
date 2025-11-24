@@ -4,6 +4,8 @@ import base64
 import os
 import streamlit.components.v1 as components
 from utils.menu import get_dogInfoList, set_image_path
+from backend.func import dataclass
+from backend.llm_feed import DogInfoData,feed_recommend
 
 # ---------------------------
 # 강아지 정보 테이블
@@ -49,17 +51,52 @@ def build_vaccine_table(vaccins: list) -> str:
 # ---------------------------
 # AI 추천 간식 정보 테이블
 # ---------------------------
-def AI_recommend_snack():
+def AI_recommend_snack(petInfo):
+    dataInfo = DogInfoData(
+        age=int(petInfo.get("all_months")),
+        breed= str(petInfo.get("breed")),
+        gender= str(petInfo.get("gender")),
+        weight= int(petInfo.get("weight")))
+    
+    feeds, snacks = feed_recommend(dataInfo)
+
+    # 추천 사료 / 간식 리스트 준비
+    arFeed = [feed for feed in feeds[1]]
+    arSnack = [snack for snack in snacks[1]]
+
+    # HTML 테이블 시작
     html = """
-        <h3>🐾 AI추천 간식</h3>
-        <table>
+    <h3>🐾 AI추천 간식</h3>
+    <table border="1" cellspacing="0" cellpadding="5">
+        <thead>
             <tr>
-                <th>순번</th>
                 <th>추천사료</th>
                 <th>추천간식</th>
             </tr>
+        </thead>
+        <tbody>
     """
-    html += "</table>"
+
+    # 각 row 추가
+    for feed_item, snack_item in zip(arFeed, arSnack):
+        html += f"""
+            <tr>
+                <td>
+                    <strong>{feed_item.title}</strong><br>
+                    {feed_item.description}
+                </td>
+                <td>
+                    <strong>{snack_item.title}</strong><br>
+                    {snack_item.description}
+                </td>
+            </tr>
+        """
+
+    # 테이블 닫기
+    html += """
+        </tbody>
+    </table>
+    """
     return html
 # ---------------------------
 # 이미지 Base64 변환
@@ -159,7 +196,6 @@ def write_UI(petData):
         {build_vaccine_table(vaccins)}
 
         <!-- AI추천 간식 정보 -->
-        {AI_recommend_snack()}
     </body>
     </html>
     """

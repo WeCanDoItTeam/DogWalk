@@ -29,9 +29,11 @@ def register_user_window():
     if 'temp_user_id' not in st.session_state:
         st.session_state.temp_user_id = None
 
-    new_user_id = st.text_input("아이디")
-    new_user_passwd = st.text_input("비밀번호", type="password")
-    confirm_passwd = st.text_input("비밀번호 확인", type="password")
+ # 이메일 입력
+       
+    new_user_id = st.text_input(label="필수*", placeholder="아이디")
+    new_user_passwd = st.text_input(label="필수*", placeholder="비밀번호", type="password")
+    confirm_passwd = st.text_input(label="필수*", placeholder="비밀번호 확인", type="password")
 
     if st.button("다음", key="final_user_register"):
         if not new_user_id or not new_user_passwd:

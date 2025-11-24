@@ -186,7 +186,7 @@ def get_all_vaccines() -> Optional[List[Dict[str, Any]]]:
             cursor.close()
             conn.close()
 
-def display_vaccination_inputs(all_vaccines: List[Dict[str, Any]], existing_records: List[Dict[str, Any]]) -> Tuple[Dict[int, date], Dict[int, date]]:
+def display_vaccination_inputs(all_vaccines: List[Dict[str, Any]], existing_records: List[Dict[str, Any]], dog_birthdate: date) -> Tuple[Dict[int, date], Dict[int, date]]:
     
     # 1. 기존 기록을 {vaccine_id(int): injection_date(date)} 딕셔너리로 변환
     #    DB에서 가져온 vaccine_id는 int 타입, injection_date는 date 객체여야 합니다.
@@ -225,6 +225,7 @@ def display_vaccination_inputs(all_vaccines: List[Dict[str, Any]], existing_reco
                 injection_date = st.date_input(
                     "접종일", 
                     value=initial_date, # <--- 기존 기록 날짜를 초기값으로 사용
+                    min_value = dog_birthdate,
                     max_value=date.today(), 
                     key=f"vac_date_{vaccine_id}",
                     label_visibility="collapsed"
@@ -491,7 +492,8 @@ def update_dog_window() :
     dog_name = st.text_input("강아지 이름", value = dog_info['name'], key="dog_name", max_chars=50)
     dog_birthdate = st.date_input("생일", value=dog_info['birthdate'], 
                                   min_value=date.today() - timedelta(days=36*365), 
-                                  max_value=date.today(), 
+                                  max_value=date.today(),
+                                  format="YYYY/MM/DD", 
                                   key="dog_birthdate")
     
     # 성별 처리
@@ -534,7 +536,7 @@ def update_dog_window() :
     existing_records = get_dog_vaccination_records(target_dog_id)
      
     if all_vaccines and existing_records is not None:
-        user_records, old_records_map = display_vaccination_inputs(all_vaccines, existing_records)
+        user_records, old_records_map = display_vaccination_inputs(all_vaccines, existing_records,dog_birthdate)
      
 
     ## 성격 변경 ##

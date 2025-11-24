@@ -25,24 +25,24 @@ def register_dog_window():
     st.subheader("강아지 기본 정보")
     
     # 4. dogs 테이블 정보 입력
-    dog_name = st.text_input("강아지 이름", key="dog_name", max_chars=50)
-    dog_birthdate = st.date_input("생일", value=date.today(), 
+    dog_name = st.text_input("강아지 이름 *", key="dog_name", max_chars=50)
+    dog_birthdate = st.date_input("생일 *", 
                                   min_value=date.today() - timedelta(days=35*365), 
                                   max_value=date.today(), 
                                   key="dog_birthdate")
     #dog_gender = st.selectbox("성별", ['Male', 'Female', 'Unknown'], key="dog_gender")
-    dog_gender = st.selectbox("성별", ['Male', 'Female'], key="dog_gender")
+    dog_gender = st.selectbox("성별 *", ['','Male', 'Female'],  key="dog_gender")
     dog_breed = st.selectbox(
-        "견종",
-        options=breed_names,
+        "견종 *",
+        options=['']+breed_names,
         key="dog_breeds_select"
     )
     dog_breed = breed_dict.get(dog_breed)
-    dog_weight = st.number_input("몸무게 (kg)", min_value=0.1, max_value=100.0, step=0.1, key="dog_weight")
+    dog_weight = st.number_input("몸무게 (kg)*", min_value=1.0, max_value=100.0, step=0.1, key="dog_weight")
     
     # is_neutered는 TINYINT(1)이므로 True/False로 입력받는 것이 적절
     neutered_options = {False: '아니오', True: '예'}
-    is_neutered_label = st.radio("중성화 여부", options=list(neutered_options.values()), index=0, key="dog_neutered_radio")
+    is_neutered_label = st.radio("중성화 여부 *", options=list(neutered_options.values()), index=0, key="dog_neutered_radio")
     is_neutered_value = [k for k, v in neutered_options.items() if v == is_neutered_label][0]
 
     st.subheader("예방 접종 정보")
@@ -56,7 +56,8 @@ def register_dog_window():
             if is_checked:
                 injection_date = st.date_input(
                     "접종일", 
-                    value=date.today(), 
+                    value=date.today(),
+                    min_value= dog_birthdate, 
                     max_value=date.today(), 
                     key=f"vac_date_{vaccine}",
                     label_visibility="collapsed"
@@ -72,7 +73,7 @@ def register_dog_window():
     )
 
     if st.button("등록", key="finalize_dog_register"):
-        if not dog_name or not dog_breed or dog_weight <= 0:
+        if not dog_name or not dog_breed or dog_weight <= 0 or not dog_birthdate or not dog_gender:
             st.error("강아지 기본 정보를 모두 올바르게 입력해주세요.")
             return
         
