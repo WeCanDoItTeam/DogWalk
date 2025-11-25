@@ -21,13 +21,14 @@ def get_walk_graph(lat, lon, dist=1500):
     return ox.graph_from_point((lat, lon), dist=dist, network_type='walk')
 
 def get_dog_info():
+    print("st.session_state.dog_id",st.session_state.dog_id)
     """st.session_state.dog_id와 일치하는 강아지 정보를 가져오는 함수"""
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
     try:
         cursor.execute("""SELECT d.birthdate, c.code_nm as breed, d.gender, d.weight 
                        FROM dogs d
-                       LEFT JOIN comm_code c ON d.breed = c.code_id
+                       LEFT JOIN comm_code c ON d.breed = c.code_id and code_cd='breed'
                        WHERE d.dog_id = %s""",
                        (st.session_state.dog_id,))
         result = cursor.fetchone()

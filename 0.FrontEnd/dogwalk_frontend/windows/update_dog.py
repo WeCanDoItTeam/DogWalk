@@ -545,9 +545,9 @@ def update_dog_window() :
 
     
     if st.button("변경 등록", key="update_dog_register"):
-        # if not dog_name or not dog_breed or dog_weight <= 0:
-        #     st.error("강아지 기본 정보를 모두 올바르게 입력해주세요.")
-        #     return
+        if not dog_name or not dog_breed or dog_weight <= 0 or not dog_birthdate or not dog_gender:
+            st.error("강아지 기본 정보를 모두 올바르게 입력해주세요.")
+            return
         
         dog_data = {
             'name': dog_name,
