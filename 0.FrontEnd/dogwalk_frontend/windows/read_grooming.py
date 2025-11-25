@@ -42,7 +42,7 @@ def read_grooming():
         "미용 일자", 
         value=row["visit_date"], 
         key="edit_date")
-    col1, col2 = st.columns(2)
+    col1, col2, col3 = st.columns(3)
     with col1:
         if st.button("수정하기", key="btn_update"):
             onUpdate(selected_key, description, visit_date)
@@ -50,6 +50,14 @@ def read_grooming():
             st.success("✅ 수정되었습니다!")
             st.rerun()
     with col2:
+        if st.button("삭제하기", key="btn_delete"):
+            onDelete(row["id"])
+            st.session_state.page = 'list_grooming'
+            st.rerun()            
+    with col3:
         if st.button("돌아가기", key="btn_back_read"):
             st.session_state.page = 'list_grooming'
             st.rerun()
+
+
+            
