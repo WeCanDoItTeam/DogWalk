@@ -191,7 +191,7 @@ def menu_window():
     st.set_page_config(layout="wide")
     set_btn_css()
 
-    col1, col2, col3, col4 = st.columns(4)
+    col1, col2= st.columns(2)
 
     with col1:
         if st.button("정보변경"):
@@ -203,11 +203,6 @@ def menu_window():
             st.session_state.page = 'list_grooming'
             st.rerun()
 
-    with col4:
-        if st.button("로그아웃"):
-            st.session_state.clear()
-            st.session_state.page = 'login'
-            st.rerun()
 
     st.markdown('<h2>🐶 강아지정보조회</h2>', unsafe_allow_html=True)
     petData = get_dogInfoList()

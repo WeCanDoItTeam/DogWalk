@@ -192,6 +192,9 @@ def show_bottom_icons():
             <button class="nav-btn" onClick="window.top.stBridges.send('my-bridge', 'chatbot')">
                 <img src="https://img.icons8.com/?size=96&id=FBwHEMTPIsAn&format=png" width="32" height="32" alt="chatbot">
             </button>
+            <button class="nav-btn" onClick="window.top.stBridges.send('my-bridge', 'logout')">
+                <img src="https://img.icons8.com/?size=96&id=HqVUJDljsIvX&format=png" width="32" height="32" alt="logout">
+            </button>
         </div>
         """
 
@@ -213,15 +216,19 @@ def change_page_button():
     if incoming is not None and incoming != st.session_state.last_bridge_value:
         st.session_state.ignore_next_bridge = True
         st.session_state.last_bridge_value = incoming
-
+        
         if incoming == "menu" \
         or incoming == "dogtrail" \
         or incoming == "map_poi" \
+        or incoming == "login" \
         or incoming == "chatbot":
             if incoming is not st.session_state.page:
                 st.session_state.page = incoming
                 st.rerun()
-
+        elif incoming == "logout":
+            st.session_state.clear()
+            st.session_state.page = "login"
+            st.rerun()
     html(show_bottom_icons(), key="bottom_nav") 
 def set_btn_css():
     html(
