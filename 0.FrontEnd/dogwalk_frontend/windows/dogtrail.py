@@ -139,7 +139,7 @@ def dogtrail_window():
         cols = st.columns(3)
         for idx, (location_name, coords) in enumerate(sample_locations.items()):
             button_type = "primary" if st.session_state.selected_poi_idx == idx else "secondary"
-            if cols[idx].button(f"📍 {location_name}", key=f"sample_location_{idx}", type="secondary", use_container_width=True):
+            if cols[idx].button(f"🚩 {location_name}", key=f"sample_location_{idx}", type="secondary", use_container_width=True):
                 st.session_state.selected_sample_location = coords
                 st.session_state.use_sample_location = True
                 st.rerun()
@@ -229,66 +229,65 @@ def dogtrail_window():
         if st.session_state.selected_poi_idx is not None:
             dest_lat, dest_lon = poi_coordinates[st.session_state.selected_poi_idx]
     
-            with st.spinner(""):
-                try:
-                    G = get_walk_graph(user_lat, user_lon)
+            try:
+                G = get_walk_graph(user_lat, user_lon)
+                
+                orig_node = ox.nearest_nodes(G, user_lon, user_lat)
+                dest_node = ox.nearest_nodes(G, dest_lon, dest_lat)
+                
+                route = nx.shortest_path(G, orig_node, dest_node, weight='length')
+                
+                route_coords = [(G.nodes[node]['y'], G.nodes[node]['x']) for node in route]
                     
-                    orig_node = ox.nearest_nodes(G, user_lon, user_lat)
-                    dest_node = ox.nearest_nodes(G, dest_lon, dest_lat)
-                    
-                    route = nx.shortest_path(G, orig_node, dest_node, weight='length')
-                    
-                    route_coords = [(G.nodes[node]['y'], G.nodes[node]['x']) for node in route]
-                        
-                    route_length = 0
-                    for u, v in zip(route[:-1], route[1:]):
-                        edge_data = G.get_edge_data(u, v)
-                        length = min([d.get('length', 0) for d in edge_data.values()])
-                        route_length += length
-                    
-                    folium.PolyLine(
-                        locations=route_coords,
-                        color='blue', weight=5, opacity=0.7,
-                        tooltip=f"거리: {route_length/1000:.2f}km"
-                    ).add_to(m)
-                    
-                    sw = [min(lat for lat, lon in route_coords), min(lon for lat, lon in route_coords)]
-                    ne = [max(lat for lat, lon in route_coords), max(lon for lat, lon in route_coords)]
-                    m.fit_bounds([sw, ne])
+                route_length = 0
+                for u, v in zip(route[:-1], route[1:]):
+                    edge_data = G.get_edge_data(u, v)
+                    length = min([d.get('length', 0) for d in edge_data.values()])
+                    route_length += length
+                
+                folium.PolyLine(
+                    locations=route_coords,
+                    color='blue', weight=5, opacity=0.7,
+                    tooltip=f"거리: {route_length/1000:.2f}km"
+                ).add_to(m)
+                
+                sw = [min(lat for lat, lon in route_coords), min(lon for lat, lon in route_coords)]
+                ne = [max(lat for lat, lon in route_coords), max(lon for lat, lon in route_coords)]
+                m.fit_bounds([sw, ne])
 
-                    # 지도 위에 거리 정보 표시 (HTML 박스)
-                    distance_km = route_length / 1000
-                    estimated_time = int(route_length / 80)
+                # 지도 위에 거리 정보 표시 (HTML 박스)
+                distance_km = route_length / 1000
+                estimated_time = int(route_length / 80)
 
-                    distance_html = f"""
-                    <div style="position: fixed; 
-                                top: 10px; 
-                                left: 50%; 
-                                transform: translateX(-50%);
-                                width: auto;
-                                padding: 10px 20px;
-                                background-color: rgba(255, 255, 255, 0.95);
-                                border: 2px solid #FF0000;
-                                border-radius: 10px;
-                                box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-                                z-index: 9999;
-                                text-align: center;
-                                font-family: Arial, sans-serif;">
-                        <div style="font-size: 16px; font-weight: bold; color: #333; margin-bottom: 5px;">
-                            🐾 예상 산책 정보
-                        </div>
-                        <div style="font-size: 14px; color: #333;">
-                            <span style="font-weight: bold;">거리:</span> {distance_km:.2f}km<br>
-                            <span style="font-weight: bold;">소요시간:</span> 약 {estimated_time}분
-                        </div>
+                distance_html = f"""
+                <div style="position: fixed; 
+                            top: 10px; 
+                            left: 50%; 
+                            transform: translateX(-50%);
+                            width: auto;
+                            padding: 10px 20px;
+                            background-color: rgba(255, 255, 255, 0.95);
+                            border: 2px solid #FF0000;
+                            border-radius: 10px;
+                            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+                            z-index: 9999;
+                            text-align: center;
+                            font-family: Arial, sans-serif;">
+                    <div style="font-size: 16px; font-weight: bold; color: #333; margin-bottom: 5px;">
+                        🐾 예상 산책 정보
                     </div>
-                    """
+                    <div style="font-size: 14px; color: #333;">
+                        <span style="font-weight: bold;">거리:</span> {distance_km:.2f}km<br>
+                        <span style="font-weight: bold;">소요시간:</span> 약 {estimated_time}분
+                    </div>
+                </div>
+                """
 
-                    # HTML을 지도에 추가
-                    m.get_root().html.add_child(Element(distance_html))
-                    
-                except Exception as e:
-                    st.error(f"경로를 찾을 수 없습니다: {e}")
+                # HTML을 지도에 추가
+                m.get_root().html.add_child(Element(distance_html))
+                
+            except Exception as e:
+                st.error(f"경로를 찾을 수 없습니다: {e}")
 
         # 지도 출력
         st_folium(m, width=700, height=500, returned_objects=[])
