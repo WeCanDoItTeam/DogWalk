@@ -145,7 +145,7 @@ def show_bottom_icons():
                 left: 50%;
                 transform: translateX(-50%);
                 display: flex;
-                gap: 40px;
+                gap: 20px;
                 padding: 12px 25px;
                 background: rgba(255, 255, 255, 0.85);
                 backdrop-filter: blur(8px);
@@ -181,19 +181,19 @@ def show_bottom_icons():
 
         <div class="bottom-nav">
             <button class="nav-btn" onClick="window.top.stBridges.send('my-bridge', 'menu')">
-                <img src="https://img.icons8.com/?size=96&id=16015&format=png" width="32" height="32" alt="Dog">
+                <img src="https://img.icons8.com/?size=96&id=16015&format=png" width="30" height="32" alt="Dog">
             </button>
             <button class="nav-btn" onClick="window.top.stBridges.send('my-bridge', 'dogtrail')">
-                <img src="https://img.icons8.com/?size=96&id=gYAzXGGAG9WE&format=png" width="32" height="32" alt="dogtrail">
+                <img src="https://img.icons8.com/?size=96&id=gYAzXGGAG9WE&format=png" width="30" height="32" alt="dogtrail">
             </button>
             <button class="nav-btn" onClick="window.top.stBridges.send('my-bridge', 'map_poi')">
-                <img src="https://img.icons8.com/?size=96&id=107436&format=png" width="32" height="32" alt="Place">
+                <img src="https://img.icons8.com/?size=96&id=107436&format=png" width="30" height="32" alt="Place">
             </button>
             <button class="nav-btn" onClick="window.top.stBridges.send('my-bridge', 'chatbot')">
-                <img src="https://img.icons8.com/?size=96&id=FBwHEMTPIsAn&format=png" width="32" height="32" alt="chatbot">
+                <img src="https://img.icons8.com/?size=96&id=FBwHEMTPIsAn&format=png" width="30" height="32" alt="chatbot">
             </button>
             <button class="nav-btn" onClick="window.top.stBridges.send('my-bridge', 'logout')">
-                <img src="https://img.icons8.com/?size=96&id=HqVUJDljsIvX&format=png" width="32" height="32" alt="logout">
+                <img src="https://img.icons8.com/?size=96&id=HqVUJDljsIvX&format=png" width="30" height="32" alt="logout">
             </button>
         </div>
         """
