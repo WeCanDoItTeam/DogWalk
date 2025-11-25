@@ -13,7 +13,7 @@ def build_pet_info_table(petInfo: dict) -> str:
         ("이름", petInfo.get("name", "")),
         ("나이", petInfo.get("age", "")),
         ("견종", petInfo.get("breed", "")),
-        ("성별", petInfo.get("gender", "")),
+        ("성별", petInfo.get("gender_nm", "")),
         ("몸무게", petInfo.get("weight", "")),
         ("중성화 여부", petInfo.get("is_neutered", "")),
     ]
