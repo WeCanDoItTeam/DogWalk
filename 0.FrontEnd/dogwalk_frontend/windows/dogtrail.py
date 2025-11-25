@@ -55,6 +55,7 @@ def dogtrail_window():
     # 세션 상태 초기화
     if 'locations' not in st.session_state: st.session_state.locations = [] 
     if 'selected_poi_idx' not in st.session_state: st.session_state.selected_poi_idx = None 
+    if 'selected_sample_poi_idx' not in st.session_state: st.session_state.selected_sample_poi_idx = None
     if 'walk_start_finish_time' not in st.session_state: st.session_state.walk_start_finish_time = [] 
     if 'is_walking' not in st.session_state: st.session_state.is_walking = False # 산책 상태 플래그
     
@@ -113,6 +114,7 @@ def dogtrail_window():
                 st.session_state.use_sample_location = False
                 st.rerun()
 
+    st.warning("현재 위치 중심의 산책로를 보려면 위 GPS 버튼을 눌러 위치 권한을 허용해주세요.")
     st.markdown("---")
     
     user_lat = None
@@ -124,8 +126,8 @@ def dogtrail_window():
         user_lat = last_loc['user_lat']
         user_lon = last_loc['user_lon']
 
-    if user_lat is None:
-        st.warning("현재 위치 중심의 산책로를 보려면 위 GPS 버튼을 눌러 위치 권한을 허용해주세요.")
+    # 현위치 정보가 저장 안되어있을 경우
+    if not st.session_state.locations or st.session_state.use_sample_location:
 
         # 샘플 위치
         sample_locations = {
@@ -134,15 +136,22 @@ def dogtrail_window():
             "봉원동": (37.56832355360488, 126.94733420432392)
         }
 
-        st.markdown("위치 선택")
+        st.markdown("###### 위치 선택")
 
         cols = st.columns(3)
         for idx, (location_name, coords) in enumerate(sample_locations.items()):
-            button_type = "primary" if st.session_state.selected_poi_idx == idx else "secondary"
-            if cols[idx].button(f"🚩 {location_name}", key=f"sample_location_{idx}", type="secondary", use_container_width=True):
+            button_type = "primary" if st.session_state.selected_sample_poi_idx == idx else "secondary"
+            if cols[idx].button(f"🚩 {location_name}", key=f"sample_location_{idx}", type=button_type, use_container_width=True):
                 st.session_state.selected_sample_location = coords
                 st.session_state.use_sample_location = True
+                st.session_state.locations.append({
+                    "user_lat" : coords[0],
+                    "user_lon" : coords[1]
+                })
+                st.session_state.selected_sample_poi_idx = idx
+                st.session_state.selected_poi_idx = 0
                 st.rerun()
+                
         # 위치 데이터가 없으면 서울 시청을 중심으로 한 지도를 일단 먼저 보여줘라
         if st.session_state.selected_sample_location is None:        
             default_m = folium.Map(location=[37.5665, 126.9780], zoom_start=16, zoom_control=False) # 서울 시청
