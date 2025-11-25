@@ -38,7 +38,7 @@ def register_dog_window():
         key="dog_breeds_select"
     )
     dog_breed = breed_dict.get(dog_breed)
-    dog_weight = st.number_input("몸무게 (kg)*", min_value=1.0, max_value=100.0, step=0.1, key="dog_weight")
+    dog_weight = st.number_input("몸무게 (kg)*", min_value=0.1, max_value=100.0, step=0.1, key="dog_weight")
     
     # is_neutered는 TINYINT(1)이므로 True/False로 입력받는 것이 적절
     neutered_options = {False: '아니오', True: '예'}
@@ -104,6 +104,6 @@ def register_dog_window():
         else:
             st.error("정보 등록 중 오류가 발생했습니다. 다시 시도해주세요.")
 
-    if st.button("메인메뉴", key='back_to_register_user'):
-        st.session_state.page = 'menu'
-        st.rerun()
+    # if st.button("메인메뉴", key='back_to_register_user'):
+    #     st.session_state.page = 'menu'
+    #     st.rerun()
