@@ -10,7 +10,6 @@ from PIL import Image, ImageOps
 import io
 import base64
 
-@st.cache_data(ttl=300)    
 def get_dogInfoList():
     """ 강아지의 모든정보 조회 """
     conn = get_connection()

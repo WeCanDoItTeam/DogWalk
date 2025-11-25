@@ -61,6 +61,8 @@ def dogtrail_window():
     # API 캐싱용 상태
     if 'cached_poi_result' not in st.session_state: st.session_state.cached_poi_result = None
     if 'cached_gps_for_api' not in st.session_state: st.session_state.cached_gps_for_api = None   
+    if 'selected_sample_location' not in st.session_state: st.session_state.selected_sample_location = None
+    if 'use_sample_location' not in st.session_state: st.session_state.use_sample_location = False
 
     st.markdown("<h6 style='text-align: center;'>산책 시작/종료 시 버튼을 눌러 기록해주세요</h6>", unsafe_allow_html=True)
 
@@ -108,6 +110,7 @@ def dogtrail_window():
                     "user_lat": new_lat, 
                     "user_lon": new_lon, 
                 })
+                st.session_state.use_sample_location = False
                 st.rerun()
 
     st.markdown("---")
@@ -121,27 +124,46 @@ def dogtrail_window():
         user_lat = last_loc['user_lat']
         user_lon = last_loc['user_lon']
 
-    # 위치 데이터가 없으면 서울 시청을 중심으로 한 지도를 일단 먼저 보여줘라
     if user_lat is None:
-        st.warning("📍 지도를 보려면 위 GPS 버튼을 눌러 위치 권한을 허용해주세요.")
-        default_m = folium.Map(location=[37.5665, 126.9780], zoom_start=16, zoom_control=False) # 서울 시청
-        st_folium(default_m, width=700, height=500, returned_objects=[])
-        return
+        st.warning("현재 위치 중심의 산책로를 보려면 위 GPS 버튼을 눌러 위치 권한을 허용해주세요.")
 
-    # 위치 데이터 확보 후 자동 실행 로직
-    
+        # 샘플 위치
+        sample_locations = {
+            "청량리동": (37.59094571331159, 127.04619665151604),
+            "합정동": (37.54899580614449, 126.91426443292971),
+            "봉원동": (37.56832355360488, 126.94733420432392)
+        }
+
+        st.markdown("위치 선택")
+
+        cols = st.columns(3)
+        for idx, (location_name, coords) in enumerate(sample_locations.items()):
+            button_type = "primary" if st.session_state.selected_poi_idx == idx else "secondary"
+            if cols[idx].button(f"📍 {location_name}", key=f"sample_location_{idx}", type="secondary", use_container_width=True):
+                st.session_state.selected_sample_location = coords
+                st.session_state.use_sample_location = True
+                st.rerun()
+        # 위치 데이터가 없으면 서울 시청을 중심으로 한 지도를 일단 먼저 보여줘라
+        if st.session_state.selected_sample_location is None:        
+            default_m = folium.Map(location=[37.5665, 126.9780], zoom_start=16, zoom_control=False) # 서울 시청
+            st_folium(default_m, width=700, height=500, returned_objects=[])
+            return
+        else:
+            user_lat, user_lon = st.session_state.selected_sample_location
+
+    # 위치 데이터 확보
     current_gps = (user_lat, user_lon)
     
-    # 3-1. 강아지 정보 및 API 호출
+    # 강아지 정보 및 API 호출
     dog_details = get_dog_info()
     
     if dog_details:
         dog_info = DogInfoData(age=dog_details[0], breed=dog_details[1], gender=dog_details[2], weight=dog_details[3])
         user_pos = UserPosData(user_lat=user_lat, user_lon=user_lon)
         
-        # 3-2. API 호출 (캐싱 적용)
+        # API 호출 (캐싱 적용)
         if st.session_state.cached_gps_for_api != current_gps or st.session_state.cached_poi_result is None:
-            with st.spinner(""):
+            with st.spinner("산책로를 불러오는 중입니다. 잠시만 기다려주세요!"):
                 result = api_course_recommend(CourseRcommendRequest(dog_info=dog_info, user_pos=user_pos))
                 st.session_state.cached_poi_result = result
                 st.session_state.cached_gps_for_api = current_gps
@@ -150,7 +172,7 @@ def dogtrail_window():
         
         poi_coordinates = [[p.latitude, p.longitude] for p in result.poi] if result.poi else []
 
-        # 3-3. POI 선택 버튼 UI
+        # POI 선택 버튼 UI
         st.markdown("###### 추천 산책로 선택")
 
         # CSS 스타일 추가
@@ -172,7 +194,7 @@ def dogtrail_window():
                 st.session_state.selected_poi_idx = idx
                 st.rerun()
                     
-        # 3-4. 지도 생성 (기본값: 유저 위치 중심)
+        # 지도 생성 (기본값: 유저 위치 중심)
         BASE_DIR = os.path.dirname(os.path.abspath(__file__))
         ICON_PATH = os.path.join(BASE_DIR, "..", "assets", "icons8-marker.apng")
         
@@ -203,11 +225,11 @@ def dogtrail_window():
                 icon=folium.Icon(color=icon_color, icon='info-sign')
             ).add_to(m)
             
-        # 3-5. 경로 탐색 및 그리기
+        # 경로 탐색 및 그리기
         if st.session_state.selected_poi_idx is not None:
             dest_lat, dest_lon = poi_coordinates[st.session_state.selected_poi_idx]
     
-            with st.spinner("최적 산책 경로를 계산 중입니다..."):
+            with st.spinner(""):
                 try:
                     G = get_walk_graph(user_lat, user_lon)
                     
@@ -268,16 +290,10 @@ def dogtrail_window():
                 except Exception as e:
                     st.error(f"경로를 찾을 수 없습니다: {e}")
 
-        # 3-6. 지도 출력
+        # 지도 출력
         st_folium(m, width=700, height=500, returned_objects=[])
-    
-    # st.write(st.session_state.walk_start_finish_time)
-    # st.write(st.session_state.cached_gps_for_api)
-    # st.write(st.session_state.locations)
+
     st.markdown("---")
     if st.button("산책 일지", key="walktime", type="primary", use_container_width=True):
         st.session_state.page = 'walkstats'
         st.rerun()
-    
-
-
