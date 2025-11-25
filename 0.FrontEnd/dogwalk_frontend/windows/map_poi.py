@@ -175,9 +175,9 @@ def map_poi_window():
                     # 마커 추가 (클러스터링)
                     folium.Marker(
                         location=[poi.latitude, poi.longitude],
-                        popup=folium.Popup(popup_text, max_width=300),
+                        popup=folium.Popup(popup_text, max_width=300),sssssssss
                         tooltip=poi.place_nm,
-                        icon=folium.Icon(color=icon_color, icon='info-sign')
+                        icon=folium.Icon(color=icon_color, icon='paw', prefix='fa')
                     ).add_to(marker_cluster)
                 
                 # 사용자 위치 마커 (강아지)
