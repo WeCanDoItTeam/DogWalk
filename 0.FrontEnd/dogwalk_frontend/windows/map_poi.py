@@ -5,7 +5,7 @@ from streamlit_folium import st_folium  # 상단으로 이동: streamlit-folium 
 from streamlit_geolocation import streamlit_geolocation
 from datetime import datetime
 from folium import CustomIcon
-from utils.menu import change_page_button
+
 import sys
 import os
 
@@ -13,6 +13,7 @@ import os
 # 현재 파일 기준으로 상위(부모) 디렉터리 경로를 얻은 뒤, backend 하위 폴더를 붙임
 parent_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 sys.path.append(parent_dir)
+from utils.menu import change_page_button
 from backend.main import api_poi_placeview  # backend/main.py에서 함수 import 가정
 from backend.func.dataclass import POIPlaceViewRequest, UserPosData, POIData, POIData_List  # dataclass.py에서 import
 
