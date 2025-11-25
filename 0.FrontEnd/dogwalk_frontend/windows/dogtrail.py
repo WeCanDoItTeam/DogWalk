@@ -50,9 +50,9 @@ def get_dog_info():
 
 
 def dogtrail_window():
-    st.title("반려견 산책로 추천")   
+    st.markdown("<h2 style='text-align: center;'>반려견 산책로 추천</h1>", unsafe_allow_html=True)
     
-    # 0. 세션 상태 초기화
+    # 세션 상태 초기화
     if 'locations' not in st.session_state: st.session_state.locations = [] 
     if 'selected_poi_idx' not in st.session_state: st.session_state.selected_poi_idx = None 
     if 'walk_start_finish_time' not in st.session_state: st.session_state.walk_start_finish_time = [] 
@@ -62,9 +62,9 @@ def dogtrail_window():
     if 'cached_poi_result' not in st.session_state: st.session_state.cached_poi_result = None
     if 'cached_gps_for_api' not in st.session_state: st.session_state.cached_gps_for_api = None   
 
-    st.markdown("###### 산책 시작/종료 시 버튼을 눌러 기록해주세요")
+    st.markdown("<h6 style='text-align: center;'>산책 시작/종료 시 버튼을 눌러 기록해주세요</h6>", unsafe_allow_html=True)
+
     col1, col2 = st.columns([1, 1])
-    
     # 산책 시작/종료 버튼
     with col1:
         if not st.session_state.is_walking:
@@ -121,14 +121,14 @@ def dogtrail_window():
         user_lat = last_loc['user_lat']
         user_lon = last_loc['user_lon']
 
-    # 위치 데이터가 아예 없는 경우 (초기 화면)
+    # 위치 데이터가 없으면 서울 시청을 중심으로 한 지도를 일단 먼저 보여줘라
     if user_lat is None:
-        st.warning("📍 지도를 보려면 위 'Get Location' 버튼을 눌러 위치 권한을 허용해주세요.")
+        st.warning("📍 지도를 보려면 위 GPS 버튼을 눌러 위치 권한을 허용해주세요.")
         default_m = folium.Map(location=[37.5665, 126.9780], zoom_start=16, zoom_control=False) # 서울 시청
         st_folium(default_m, width=700, height=500, returned_objects=[])
         return
 
-    # === 3. 위치 데이터 확보 후 자동 실행 로직 ===
+    # 위치 데이터 확보 후 자동 실행 로직
     
     current_gps = (user_lat, user_lon)
     
@@ -141,7 +141,7 @@ def dogtrail_window():
         
         # 3-2. API 호출 (캐싱 적용)
         if st.session_state.cached_gps_for_api != current_gps or st.session_state.cached_poi_result is None:
-            with st.spinner("🐶 AI가 주변 산책로를 분석 중입니다..."):
+            with st.spinner(""):
                 result = api_course_recommend(CourseRcommendRequest(dog_info=dog_info, user_pos=user_pos))
                 st.session_state.cached_poi_result = result
                 st.session_state.cached_gps_for_api = current_gps
@@ -279,3 +279,5 @@ def dogtrail_window():
         st.session_state.page = 'walkstats'
         st.rerun()
     
+
+
