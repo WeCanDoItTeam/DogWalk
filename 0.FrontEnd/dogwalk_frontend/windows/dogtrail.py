@@ -15,7 +15,7 @@ from backend.func.redis_connect import *
 from dbmanager import get_connection
 
 # [최적화] 그래프 캐싱 (네트워크 비용 절감)
-@st.cache_resource(ttl=3600)
+@st.cache_resource(ttl=3600, show_spinner="주변 도보 경로 정보를 불러오는 중...")
 def get_walk_graph(lat, lon, dist=1500):
     # network_type='walk'로 도보 경로만 가져옴
     return ox.graph_from_point((lat, lon), dist=dist, network_type='walk')
