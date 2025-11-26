@@ -34,19 +34,24 @@ def login_window():
         )
         st.markdown('<div class="login-sub">강아지와의 산책을 시작하세요</div>', unsafe_allow_html=True)
 
-        # 이메일 입력
+        # 아이디 입력
         user_id = st.text_input(label="필수*",placeholder="사용자 아이디", max_chars=MAX_LENGTH)
 
         # 비밀번호 입력
         user_passwd =st.text_input(label="필수*", placeholder="비밀번호", type="password",  max_chars=MAX_LENGTH)
+
         cen_col1, cen_col2 = st.columns([1, 1])
         placeholder = st.empty()
         with cen_col1:
             # 로그인 버튼
             if st.button("로그인하기", key="login_btn", type="primary"):
-                if not user_id or not user_passwd: # ID나 비밀번호가 비어있는 경우
+                if not user_id and not user_passwd : # ID나 비밀번호가 비어있는 경우
                     placeholder.error("아이디와 비밀번호를 모두 입력해주세요.")
-                if verify_user_credentials(user_id, user_passwd):
+                elif not user_id:
+                    placeholder.error("아이디를 입력해주세요.")
+                elif not user_passwd:
+                    placeholder.error("비밀번호를 입력해주세요.")
+                elif verify_user_credentials(user_id, user_passwd):
                     st.session_state.user_id = user_id
                     st.session_state.dog_id = call_dog_id(user_id)
                     st.session_state.logged_in = True
