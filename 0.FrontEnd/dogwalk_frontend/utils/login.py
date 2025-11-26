@@ -3,9 +3,25 @@ from dbmanager import get_connection
 from st_bridge import bridge, html
 import base64
 import streamlit as st
+import re # 정규 표현식(RegEx)을 사용하기 위해 re 모듈을 추가합니다.
+
+MAX_LENGTH = 20
+# 비밀번호 허용 문자 정의 (영문 대소문자, 숫자, $, %, *)
+PASSWORD_REGEX = re.compile(r'^[a-zA-Z0-9$%*]+$')
 
 # 사용자 인증 함수
 def verify_user_credentials(user_id: str, user_passwd: str) -> bool:
+
+     # 1. 길이 검사 (20자 초과 시 False 반환)
+    if len(user_id) > MAX_LENGTH or len(user_passwd) > MAX_LENGTH:
+        st.error(f"🚨 서버 검증 오류: ID 또는 비밀번호가 최대 길이({MAX_LENGTH}자)를 초과했습니다.")
+        return False
+    
+    # 2. 비밀번호 문자 제한 검사 (정규식 불일치 시 False 반환)
+    if not PASSWORD_REGEX.match(user_passwd):
+        #st.error("🔒 서버 검증 오류: 비밀번호에 허용되지 않는 문자가 포함되어 있습니다.")
+        return False
+    
     conn = get_connection() # DB 연결
     cursor = conn.cursor(dictionary=True) 
     try:
