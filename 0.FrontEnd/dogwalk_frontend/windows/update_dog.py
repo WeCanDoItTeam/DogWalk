@@ -488,7 +488,7 @@ def update_dog_window() :
     #     print(f"--- 조회 실패 ---")
     #     print(f"user_id '{target_user_id}'와 dog_id '{target_dog_id}'에 해당하는 정보가 없습니다.")
 
-    st.title("🐶 강아지 정보 변경")
+    st.title("🐶강아지 정보변경")
     dog_name = st.text_input("강아지 이름", value = dog_info['name'], key="dog_name", max_chars=50)
     dog_birthdate = st.date_input("생일", value=dog_info['birthdate'], 
                                   min_value=date.today() - timedelta(days=36*365), 

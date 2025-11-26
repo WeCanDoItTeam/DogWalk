@@ -8,7 +8,7 @@ from utils.breed import get_breed_name
     
 def register_dog_window():
     """강아지 정보, 예방 접종, 성격 등록 창을 표시합니다."""
-    st.title("🐕 강아지 정보 등록")
+    st.title("🐕강아지 정보등록")
     user_id = st.session_state.get('temp_user_id')
     if not user_id:
         st.error('사용자 정보를 찾을 수 없습니다.')
